@@ -112,7 +112,6 @@ in
     alsa.support32Bit = true;
     pulse.enable = true;
     audio.enable = true;
-    jack.enable = true;
   };
 
   # sway comes from home-manager, so nixpkgs' wayland-session module never
