@@ -745,10 +745,10 @@ pkgs.testers.runNixOSTest {
           olympus.succeed("ip route show table 2003 | grep blackhole")
           out = phone.execute(curl)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
-          # the hub has to wait for the spokes' keepalives to re-handshake
+          # the hub re-handshakes with the spokes itself (vpn-hub-endpoints)
           olympus.succeed("systemctl start wireguard-olympus.service")
-          phone.wait_until_succeeds(f"{curl} | grep -x 203.0.113.30", timeout=180)
-          hestia.wait_until_succeeds("ping -c1 -W2 10.100.0.1", timeout=180)
+          phone.wait_until_succeeds(f"{curl} | grep -x 203.0.113.30", timeout=20)
+          hestia.wait_until_succeeds("ping -c1 -W2 10.100.0.1", timeout=20)
           olympus.succeed("vpn-phone phone1 egress olympus")
 
       with subtest("hub: phones reach the internet, not private or metadata ranges behind the uplink"):

@@ -99,7 +99,8 @@
 #   wg-quick-tukl          tukl, dialled by the host itself, in the same slot
 #   vpn-egress-reset       tears the slot down (`vpn egress direct`)
 #   vpn-home               host: route the lan over the mesh; hub: lift its reject
-# Hub: vpn-hub-nft, vpn-phones (re-applies on wg-easy db writes), vpn-home.
+# Hub: vpn-hub-nft, vpn-phones (re-applies on wg-easy db writes), vpn-home,
+# vpn-hub-endpoints (the spokes' endpoints across a mesh restart).
 # `vpn status|egress|home|mesh` wraps the host side; phones are managed on the
 # hub with `sudo vpn-phone list | <phone> egress|hosts|home ... | apply`.
 #
@@ -119,8 +120,10 @@
 #     direct, as it must for the network to be reachable at all. The watchdog
 #     checks the probe's path, not every destination.
 #   - The selection does not survive a reboot; hosts boot direct.
-#   - After the hub's mesh restarts, spokes re-handshake on their next keepalive:
-#     up to 1-2 minutes of dropped traffic.
+#   - After the hub's mesh restarts, it re-handshakes with each spoke at its last
+#     known endpoint (vpn-hub-endpoints). A spoke whose endpoint changed since
+#     the hub last stopped cleanly waits for its own rekey: up to 2 minutes of
+#     dropped traffic.
 #   - Relayed traffic is refused the exit's LAN, not the home router's WAN
 #     address: services the router exposes there (hairpin/port forwards) stay
 #     reachable through hestia. TODO.md tracks adding the WAN address.
@@ -260,6 +263,45 @@ let
       ${ip} link del vpn-${x.name} || true
     '') exits}
   '';
+  # A restarted hub forgets where the spokes are, and a spoke that only sends
+  # keepalives rekeys once its session is 120 s old. So the hub keeps their last
+  # endpoints across a restart and starts the handshakes itself.
+  hubEndpoints = pkgs.writeShellApplication {
+    name = "vpn-hub-endpoints";
+    runtimeInputs = [
+      pkgs.wireguard-tools
+      pkgs.iputils
+      pkgs.gawk
+      pkgs.coreutils
+    ];
+    text = ''
+      file=/var/lib/vpn-hub/endpoints
+      case $1 in
+        save)
+          now=$(wg show olympus endpoints | awk '$2 != "(none)"') || exit 0
+          {
+            [ -z "$now" ] || printf '%s\n' "$now"
+            # a spoke that has not come back since the last start keeps its old line
+            [ ! -s "$file" ] || printf '%s\n' "$now" | awk 'NR == FNR { seen[$1] = 1; next } !($1 in seen)' - "$file"
+          } >"$file.new"
+          mv "$file.new" "$file"
+          ;;
+        restore)
+          [ -s "$file" ] || exit 0
+          while read -r key endpoint; do
+            # only configured peers, and none that has handshaken since the start
+            now=$(wg show olympus endpoints | awk -v k="$key" '$1 == k { print $2 }')
+            [ "$now" = "(none)" ] || continue
+            wg set olympus peer "$key" endpoint "$endpoint" || true
+          done <"$file"
+          for a in ${lib.concatMapStringsSep " " (n: n.ip) spokes}; do
+            ping -c1 -W1 -n "$a" >/dev/null 2>&1 &
+          done
+          wait
+          ;;
+      esac
+    '';
+  };
 
   # Exit: GRE back to the hub; connection-marked replies return through it (4900),
   # and forwarded exit traffic bypasses the host's own egress (4950).
@@ -1644,6 +1686,24 @@ in
         wireguard-olympus = {
           requires = [ "vpn-hub-nft.service" ];
           after = [ "vpn-hub-nft.service" ];
+        };
+        # after the peer units, so it saves before they remove their peers
+        vpn-hub-endpoints = {
+          wantedBy = [ "wireguard-olympus.service" ];
+          partOf = [ "wireguard-olympus.service" ];
+          after = [
+            "wireguard-olympus.service"
+          ]
+          ++ map (
+            p: "wireguard-olympus-peer-${p.name}.service"
+          ) config.networking.wireguard.interfaces.olympus.peers;
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            StateDirectory = "vpn-hub";
+            ExecStart = "${hubEndpoints}/bin/vpn-hub-endpoints restore";
+            ExecStop = "${hubEndpoints}/bin/vpn-hub-endpoints save";
+          };
         };
         # olympus's own access to the home LAN
         vpn-home = lib.mkIf (lanNodes != [ ]) {
