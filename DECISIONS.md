@@ -150,3 +150,6 @@ changes (old ruling stays in the file as history).
 - [orchestrator-retired](decisions/orchestrator-retired.md) — hestia no longer
   imports the orchestrator module: no unit, nothing at boot; module, state and
   its backup stay, the coordinator stays [USER 2026-11-20]
+- [vm-test-production-values](decisions/vm-test-production-values.md) — VM tests
+  run the modules' production timers, no test-only overrides; a slow test is
+  fixed in the production value, behaviour first [USER 2026-11-30]
