@@ -1182,7 +1182,6 @@ let
     ];
     text = ''
       unit=$1
-      fails=0
       down=0
       # the `vpn` CLI and the bar read this marker while the exit is down
       marker=/run/vpn-egress-watch/$unit.down
@@ -1212,32 +1211,39 @@ let
             return 1
             ;;
         esac
-        if ! ping -c1 -W5 -n ${cfg.probe} >/dev/null 2>&1; then
+        if ! ping -c1 -W2 -n ${cfg.probe} >/dev/null 2>&1; then
           reason="no internet through the exit — traffic is dropped"
           return 1
         fi
       }
 
+      # in the background, so TERM ends the watcher at once
+      pause() {
+        sleep "$1" &
+        wait $!
+      }
+
       while true; do
-        if healthy; then
-          fails=0
+        # one lost probe is retried before it counts
+        if healthy || { pause 1; healthy; }; then
           if [ "$down" = 1 ]; then
             down=0
             rm -f "$marker"
             echo "$unit: reachable again"
             notify normal "VPN exit back" "$unit: internet reachable again"
           fi
+          pause ${toString cfg.probeInterval}
         else
-          fails=$((fails + 1))
-          if [ "$fails" -ge 2 ] && [ "$down" = 0 ]; then
+          if [ "$down" = 0 ]; then
             down=1
             touch "$marker"
             echo "$unit: $reason"
             notify critical "VPN exit down" "$unit: $reason — 'vpn egress direct' goes direct"
           fi
+          # the marker and the alert only report: the routing drops traffic
+          # either way, so a short pause costs nothing and shows a recovery soon
+          pause 2
         fi
-        sleep 15 &
-        wait $!
       done
     '';
   };
@@ -1396,6 +1402,12 @@ in
       type = lib.types.str;
       default = "1.1.1.1";
       description = "Address the egress watchdog pings through the exit.";
+    };
+    probeInterval = lib.mkOption {
+      internal = true;
+      type = lib.types.ints.positive;
+      default = 5;
+      description = "Seconds between the egress watchdog's probes while the exit is up.";
     };
     phones.interface = lib.mkOption {
       internal = true;
