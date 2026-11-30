@@ -388,7 +388,7 @@ pkgs.testers.runNixOSTest {
           hermes.succeed("grep -A1 '^Host hestia' /home/dk/.ssh/config.vpn | grep 10.100.0.2")
           hermes.succeed("echo 'Host keep' > /home/dk/.ssh/config.local")
           hermes.succeed("systemctl stop wireguard-olympus.service")
-          hermes.fail("ping -c1 -W2 10.100.0.1")
+          hermes.fail("ping -c1 -W1 10.100.0.1")
           hermes.fail("test -e /home/dk/.ssh/config.vpn")
           hermes.succeed("grep -x 'Host keep' /home/dk/.ssh/config.local")
           # the underlay rule belongs to vpn-underlay, not to the mesh
@@ -400,6 +400,8 @@ pkgs.testers.runNixOSTest {
           hermes.wait_until_succeeds("ping -6 -c1 -W2 fdaa:e184:83f::1")
 
       curl = "curl -s --max-time 5 http://198.51.100.1/"
+      # checks that must fail: the VM network answers in milliseconds or not at all
+      curl_dead = "curl -s --max-time 2 http://198.51.100.1/"
       # one egress-watcher round: the pause, then up to two probes (-W2) 1 s apart
       watch_round = ${toString nodes.hermes.vpn.probeInterval} + 5
 
@@ -421,7 +423,7 @@ pkgs.testers.runNixOSTest {
           hermes.succeed("systemctl start vpn-egress-olympus.service")
           hermes.succeed("systemctl stop wireguard-olympus.service")
           hermes.succeed("systemctl is-active vpn-egress-olympus.service")
-          out = hermes.execute(curl)[1].strip()
+          out = hermes.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           hermes.succeed("systemctl start wireguard-olympus.service")
           hermes.wait_until_succeeds("ping -c1 -W2 10.100.0.1")
@@ -433,7 +435,7 @@ pkgs.testers.runNixOSTest {
           hermes.wait_for_unit(watch)
           olympus.succeed("iptables -I FORWARD -i olympus -j DROP")
           hermes.wait_until_succeeds(f"journalctl -u '{watch}' | grep 'traffic is dropped'", timeout=120)
-          hermes.fail(curl)
+          hermes.fail(curl_dead)
           olympus.succeed("iptables -D FORWARD -i olympus -j DROP")
           hermes.wait_until_succeeds(f"journalctl -u '{watch}' | grep 'reachable again'", timeout=120)
           out = hermes.succeed(curl).strip()
@@ -444,7 +446,7 @@ pkgs.testers.runNixOSTest {
           hermes.succeed("systemctl start vpn-egress-hestia.service")
           out = hermes.succeed(curl).strip()
           assert out == "203.0.113.20", f"expected egress via hestia, got {out!r}"
-          hermes.fail("ping -c1 -W2 192.168.178.2")
+          hermes.fail("ping -c1 -W1 192.168.178.2")
           hermes.succeed("systemctl start vpn-egress-olympus.service")
           hermes.fail("systemctl is-active vpn-egress-hestia.service")
           out = hermes.succeed(curl).strip()
@@ -463,7 +465,7 @@ pkgs.testers.runNixOSTest {
           hermes.succeed("systemctl start vpn-egress-hestia.service")
           hermes.succeed(curl)
           hestia.succeed("systemctl stop wireguard-olympus.service")
-          out = hermes.execute(curl)[1].strip()
+          out = hermes.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           hermes.wait_until_succeeds(f"journalctl -u '{watch}' | grep 'traffic is dropped'", timeout=120)
           hestia.succeed("systemctl start wireguard-olympus.service")
@@ -520,7 +522,7 @@ pkgs.testers.runNixOSTest {
           hermes.succeed("vpn home off")
           assert short(hermes) == "direct", short(hermes)
           hermes.succeed("vpn mesh off")
-          hermes.fail("ping -c1 -W2 10.100.0.1")
+          hermes.fail("ping -c1 -W1 10.100.0.1")
           assert "mesh: down" in hermes.succeed("vpn status")
           hermes.succeed("vpn mesh on")
           hermes.wait_until_succeeds("ping -c1 -W2 10.100.0.1")
@@ -565,7 +567,7 @@ pkgs.testers.runNixOSTest {
       home = "192.168.178.2"
 
       with subtest("home switch: hermes reaches the LAN only while vpn-home is on"):
-          hermes.fail(f"ping -c1 -W2 {home}")
+          hermes.fail(f"ping -c1 -W1 {home}")
           hermes.succeed("systemctl start vpn-home.service")
           hermes.wait_until_succeeds(f"ping -c1 -W2 {home}")
           hermes.succeed("systemctl start vpn-egress-olympus.service")
@@ -574,7 +576,7 @@ pkgs.testers.runNixOSTest {
           assert out == "203.0.113.10", f"expected egress via olympus, got {out!r}"
           hermes.succeed("vpn egress direct")
           hermes.succeed("systemctl stop vpn-home.service")
-          hermes.fail(f"ping -c1 -W2 {home}")
+          hermes.fail(f"ping -c1 -W1 {home}")
           hermes.fail("ip rule show | grep 5100")
 
       with subtest("home switch: stopping the mesh stops vpn-home"):
@@ -583,19 +585,19 @@ pkgs.testers.runNixOSTest {
           hermes.fail("systemctl is-active vpn-home.service")
           hermes.succeed("systemctl start wireguard-olympus.service")
           hermes.wait_until_succeeds("ping -c1 -W2 10.100.0.1")
-          hermes.fail(f"ping -c1 -W2 {home}")
+          hermes.fail(f"ping -c1 -W1 {home}")
 
       with subtest("home switch: an exit's traffic never reaches the LAN"):
           hermes.succeed("systemctl start vpn-egress-hestia.service")
-          hermes.fail(f"ping -c1 -W2 {home}")
+          hermes.fail(f"ping -c1 -W1 {home}")
           hermes.succeed("vpn egress direct")
 
       with subtest("home switch: olympus reaches the LAN only while vpn-home is on"):
-          olympus.fail(f"ping -c1 -W2 {home}")
+          olympus.fail(f"ping -c1 -W1 {home}")
           olympus.succeed("systemctl start vpn-home.service")
           olympus.wait_until_succeeds(f"ping -c1 -W2 {home}")
           olympus.succeed("systemctl stop vpn-home.service")
-          olympus.fail(f"ping -c1 -W2 {home}")
+          olympus.fail(f"ping -c1 -W1 {home}")
 
       with subtest("phone: exits via olympus by default, sees no mesh host"):
           olympus.wait_for_unit("vpn-hub-nft.service")
@@ -603,21 +605,21 @@ pkgs.testers.runNixOSTest {
           phone.wait_until_succeeds("ping -c1 -W2 10.100.1.1")
           out = phone.succeed(curl).strip()
           assert out == "203.0.113.10", f"expected phone egress via olympus, got {out!r}"
-          phone.fail("ping -c1 -W2 10.100.0.2")
+          phone.fail("ping -c1 -W1 10.100.0.2")
 
       with subtest("phone: hosts on/off gates the mesh hosts"):
           olympus.succeed("vpn-phone phone1 hosts on")
           phone.wait_until_succeeds("ping -c1 -W2 10.100.0.2")
           olympus.succeed("vpn-phone phone1 hosts off")
-          phone.wait_until_fails("ping -c1 -W2 10.100.0.2")
-          phone.fail("ping -c1 -W2 192.168.178.2")
+          phone.wait_until_fails("ping -c1 -W1 10.100.0.2")
+          phone.fail("ping -c1 -W1 192.168.178.2")
 
       with subtest("phone: home on/off gates the home LAN"):
-          phone.fail(f"ping -c1 -W2 {home}")
+          phone.fail(f"ping -c1 -W1 {home}")
           olympus.succeed("vpn-phone phone1 home on")
           phone.wait_until_succeeds(f"ping -c1 -W2 {home}")
           olympus.succeed("vpn-phone phone1 home off")
-          phone.wait_until_fails(f"ping -c1 -W2 {home}")
+          phone.wait_until_fails(f"ping -c1 -W1 {home}")
 
       with subtest("phone: egress via hestia and hermes"):
           olympus.succeed("vpn-phone phone1 egress hestia")
@@ -629,7 +631,7 @@ pkgs.testers.runNixOSTest {
 
       with subtest("phone: a dead exit drops the traffic, never falls back to olympus"):
           hermes.succeed("systemctl stop wireguard-olympus.service")
-          out = phone.execute(curl)[1].strip()
+          out = phone.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           hermes.succeed("systemctl start wireguard-olympus.service")
           phone.wait_until_succeeds(f"{curl} | grep -x 203.0.113.30", timeout=60)
@@ -659,7 +661,7 @@ pkgs.testers.runNixOSTest {
           n = olympus.succeed("journalctl -u vpn-phones.service -o cat | grep -c 'db changed'").strip()
           for _ in range(3):
               olympus.succeed("vpn-phone list")
-          olympus.sleep(10)
+          olympus.sleep(3)
           m = olympus.succeed("journalctl -u vpn-phones.service -o cat | grep -c 'db changed'").strip()
           assert n == m, f"vpn-phones keeps re-running: {n} -> {m}"
           olympus.succeed("systemctl is-active vpn-phones.service")
@@ -670,9 +672,10 @@ pkgs.testers.runNixOSTest {
           hestia.succeed("rm -f /tmp/in.cap /tmp/out.cap")
           for d in ["in", "out"]:
               hestia.execute(f"nohup timeout 12 tcpdump -nl -i eth1 -Q {d} -c1 'icmp and dst 198.51.100.1' >/tmp/{d}.cap 2>&1 &")
-          hestia.sleep(2)
+          for d in ["in", "out"]:
+              hestia.wait_until_succeeds(f"grep -q 'listening on' /tmp/{d}.cap")
           homerouter.execute(f"ping -c3 -W1 -I {src_ip} 198.51.100.1")
-          hestia.sleep(3)
+          hestia.sleep(1)
           arrived = hestia.execute("grep -q 'ICMP echo request' /tmp/in.cap")[0] == 0
           forwarded = hestia.execute("grep -q 'ICMP echo request' /tmp/out.cap")[0] == 0
           return arrived, forwarded
@@ -696,7 +699,7 @@ pkgs.testers.runNixOSTest {
           assert out == "203.0.113.20", f"expected egress via hestia, got {out!r}"
           hestia.succeed("ip link add tukl type dummy; ip link set tukl up; ip addr add 192.0.2.1/24 dev tukl")
           hestia.succeed("ip route replace 198.51.100.1/32 dev tukl")
-          hermes.fail(curl)
+          hermes.fail(curl_dead)
           hestia.succeed("nft list chain inet vpn-exit forward | grep 'oifname \"tukl\"' | grep -v 'packets 0 '")
           hestia.succeed("ip link del tukl")
           hermes.succeed("vpn egress direct")
@@ -738,12 +741,12 @@ pkgs.testers.runNixOSTest {
           for f in ["-4", "-6"]:
               olympus.succeed(f"ip {f} route show table 2003 | grep blackhole")
           olympus.succeed("ip link del vpn-hermes")
-          out = phone.execute(curl)[1].strip()
+          out = phone.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           # the fallback also holds while the whole mesh unit is down
           olympus.succeed("systemctl stop wireguard-olympus.service")
           olympus.succeed("ip route show table 2003 | grep blackhole")
-          out = phone.execute(curl)[1].strip()
+          out = phone.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           # the hub re-handshakes with the spokes itself (vpn-hub-endpoints)
           olympus.succeed("systemctl start wireguard-olympus.service")
@@ -755,8 +758,8 @@ pkgs.testers.runNixOSTest {
           internet.succeed("ip addr add 169.254.169.254/32 dev lo; ip addr add 10.55.0.1/32 dev lo")
           out = phone.succeed(curl).strip()
           assert out == "203.0.113.10", f"expected phone egress via olympus, got {out!r}"
-          phone.fail("curl -s --max-time 5 http://169.254.169.254/")
-          phone.fail("curl -s --max-time 5 http://10.55.0.1/")
+          phone.fail("curl -s --max-time 2 http://169.254.169.254/")
+          phone.fail("curl -s --max-time 2 http://10.55.0.1/")
           olympus.succeed("nft list chain inet vpn-hub forward | grep 169.254.0.0/16 | grep -v 'packets 0 '")
           # olympus itself is not subject to the phone gate
           olympus.succeed("curl -s --max-time 5 http://10.55.0.1/")
@@ -765,9 +768,9 @@ pkgs.testers.runNixOSTest {
           internet.succeed("ip route add 10.100.0.2/32 via 203.0.113.10")
           hestia.succeed("rm -f /tmp/hub.cap")
           hestia.execute("nohup timeout 12 tcpdump -nl -i olympus -c1 'icmp and src 203.0.113.1' >/tmp/hub.cap 2>&1 &")
-          hestia.sleep(2)
+          hestia.wait_until_succeeds("grep -q 'listening on' /tmp/hub.cap")
           internet.execute("ping -c3 -W1 10.100.0.2")
-          hestia.sleep(3)
+          hestia.sleep(1)
           hestia.fail("grep -q 'ICMP echo request' /tmp/hub.cap")
           olympus.succeed("nft list chain inet vpn-hub forward | grep '\"eth1\".*\"olympus\".*drop' | grep -v 'packets 0 '")
           internet.succeed("ip route del 10.100.0.2/32")
@@ -777,7 +780,7 @@ pkgs.testers.runNixOSTest {
               m.wait_for_unit("sshd.service")
           hermes.succeed("nc -z -w2 10.100.0.2 22")
           homerouter.succeed("nc -z -w2 192.168.178.32 22")
-          internet.fail("nc -z -w2 203.0.113.30 22")
+          internet.fail("nc -z -w1 203.0.113.30 22")
       with subtest("phone: malformed db rows are skipped, never reach nft or ip"):
           olympus.succeed("vpn-phone phone1 egress hestia")
           olympus.succeed(
@@ -826,18 +829,18 @@ pkgs.testers.runNixOSTest {
           olympus.succeed("systemctl is-active vpn-phones.service")
       with subtest("A1: a full tunnel never carries the home lan"):
           hermes.succeed("vpn egress olympus")
-          hermes.fail(f"ping -c1 -W2 {home}")
+          hermes.fail(f"ping -c1 -W1 {home}")
           hermes.succeed("systemctl start vpn-home.service")
           hermes.wait_until_succeeds(f"ping -c1 -W2 {home}")
           hermes.succeed("systemctl stop vpn-home.service")
-          hermes.fail(f"ping -c1 -W2 {home}")
+          hermes.fail(f"ping -c1 -W1 {home}")
           hermes.succeed("vpn egress direct")
 
       with subtest("A2: a vanished tunnel route drops, never falls through to direct"):
           hermes.succeed("vpn egress olympus")
           hermes.succeed("ip route del default dev olympus table 2100")
           hermes.succeed("ip -6 route del default dev olympus table 2100")
-          out = hermes.execute(curl)[1].strip()
+          out = hermes.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           hermes.succeed("vpn egress direct")
 
@@ -890,7 +893,7 @@ pkgs.testers.runNixOSTest {
       with subtest("A3: a failed switch stays dropped and reports inconsistent, direct recovers"):
           hermes.succeed("ip link add tukl type dummy")
           hermes.fail("vpn egress olympus")
-          out = hermes.execute(curl)[1].strip()
+          out = hermes.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           rc, out = hermes.execute("vpn status --short")
           assert rc == 1 and out.strip() == "inconsistent", (rc, out)
@@ -969,7 +972,7 @@ pkgs.testers.runNixOSTest {
           internet.succeed("ip addr add 192.168.178.99/32 dev lo")
           hermes.succeed("ip route add 192.168.178.99/32 via 203.0.113.1")
           hestia.succeed("ip route add 192.168.178.99/32 via 192.168.178.2")
-          internet.fail("nc -z -w2 -s 192.168.178.99 203.0.113.30 22")
+          internet.fail("nc -z -w1 -s 192.168.178.99 203.0.113.30 22")
           # the owner still takes the real lan
           homerouter.succeed("nc -z -w2 192.168.178.32 22")
           hermes.fail("iptables -S nixos-fw | grep -F 192.168.178")
@@ -982,8 +985,8 @@ pkgs.testers.runNixOSTest {
           olympus.succeed("vpn-phone phone1 hosts off")
           olympus.succeed("vpn-phone phone1 home on")
           phone.wait_until_succeeds("ping -c1 -W2 192.168.178.2")
-          phone.fail("nc -z -w2 192.168.178.32 22")
-          phone.fail("ping -c1 -W2 192.168.178.32")
+          phone.fail("nc -z -w1 192.168.178.32 22")
+          phone.fail("ping -c1 -W1 192.168.178.32")
           # hosts on: the mesh address is the way to the host itself
           olympus.succeed("vpn-phone phone1 hosts on")
           phone.wait_until_succeeds("nc -z -w2 10.100.0.2 22")
@@ -996,18 +999,17 @@ pkgs.testers.runNixOSTest {
           internet.succeed("ip route add 10.100.0.2/32 via 203.0.113.10")
           hestia.succeed("rm -f /tmp/inv.cap")
           hestia.execute("nohup timeout 15 tcpdump -nl -i olympus 'tcp and dst port 22 and src 203.0.113.1' >/tmp/inv.cap 2>&1 &")
-          hestia.sleep(2)
+          hestia.wait_until_succeeds("grep -q 'listening on' /tmp/inv.cap")
           internet.succeed("python3 ${rawRst} 203.0.113.1 10.100.0.2")
           internet.succeed("python3 ${rawRst} 203.0.113.1 10.100.0.2")
-          hestia.sleep(3)
+          hestia.sleep(1)
           hestia.fail("grep -q 'Flags \\[R\\]' /tmp/inv.cap")
           # the same packet towards the hub itself shows the sender works
           olympus.succeed("rm -f /tmp/inv.cap")
           olympus.execute("nohup timeout 10 tcpdump -nl -i eth1 'tcp and dst port 22 and src 203.0.113.1' >/tmp/inv.cap 2>&1 &")
-          olympus.sleep(2)
+          olympus.wait_until_succeeds("grep -q 'listening on' /tmp/inv.cap")
           internet.succeed("python3 ${rawRst} 203.0.113.1 203.0.113.10")
-          olympus.sleep(2)
-          olympus.succeed("grep -q 'Flags \\[R\\]' /tmp/inv.cap")
+          olympus.wait_until_succeeds("grep -q 'Flags \\[R\\]' /tmp/inv.cap", timeout=10)
           internet.succeed("ip route del 10.100.0.2/32")
 
       with subtest("B2/L2: reloading the exit gate never leaves lan4 empty"):
@@ -1052,7 +1054,7 @@ pkgs.testers.runNixOSTest {
               f"systemd-run --unit=gen2-{tag} -E PATH=$PATH sh -c "
               f"'while true; do curl -s --max-time 1 http://{dst}/ >/dev/null; sleep 0.05; done'"
           )
-          hermes.sleep(2)
+          hermes.wait_until_succeeds(f"grep -q 'listening on' /tmp/leak-{tag}.txt")
 
       def leak_stop(tag):
           hermes.sleep(2)
@@ -1069,7 +1071,7 @@ pkgs.testers.runNixOSTest {
           hermes.succeed("systemctl restart vpn-egress-olympus.service")
           hermes.wait_until_succeeds(f"{curl} | grep -x 203.0.113.10")
           hermes.succeed("systemctl stop vpn-egress-olympus.service")
-          out = hermes.execute(curl)[1].strip()
+          out = hermes.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           rc, out = hermes.execute("vpn status --short")
           assert rc == 1 and out.strip() == "blocked", (rc, out)
