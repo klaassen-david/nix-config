@@ -66,12 +66,25 @@ let
       }
 
       unit_of() { if [ "$1" = tukl ]; then echo wg-quick-tukl; else echo "vpn-egress-$1"; fi; }
-      active() { systemctl is-active --quiet "$1.service"; }
+      # One list-units for all units, not `is-active` per unit: that makes systemd
+      # load and unload each unit that is not loaded, with signals for each, at
+      # the bar's 5 s poll. A unit that is not loaded is never active.
+      read_units() {
+        local u _
+        up=" "
+        while read -r u _; do up+="$u "; done < <(
+          systemctl list-units --plain --no-legend --full --no-pager \
+            --state=active,reloading,refreshing "$@"
+        )
+      }
+      active() { [[ $up == *" $1.service "* ]]; }
       rules() { ip "$1" rule show pref 5300 | wc -l; }
 
       # Sets exit_name, home, down and problems from unit and kernel state.
       gather() {
-        local on=() t r4 r6 own link
+        local on=() units=(vpn-home.service wireguard-olympus.service) t r4 r6 own link
+        for t in "''${targets[@]}"; do units+=("$(unit_of "$t").service"); done
+        read_units "''${units[@]}"
         for t in "''${targets[@]}"; do
           if active "$(unit_of "$t")"; then on+=("$t"); fi
         done
