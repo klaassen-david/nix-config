@@ -52,6 +52,13 @@
       url = "git+ssh://dk@dklaassen.de/home/dk/code/trainer";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    # the sway overlay (home-manager/modules/agora); like trainer, the repo
+    # lives on olympus: update = push there, then `nix flake update agora`
+    agora = {
+      url = "git+ssh://dk@dklaassen.de/home/dk/code/agora";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs =

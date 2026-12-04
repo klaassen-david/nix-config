@@ -20,6 +20,29 @@
         "type": "github"
       }
     },
+    "agora": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796490475,
+        "narHash": "sha256-yJTTw/QF9jsnXQ7lVJCK4Kp/aVVaN1Bbnz/eZZlOXAg=",
+        "ref": "refs/heads/main",
+        "rev": "fe205ff9a8d18d421cda06af6acbc61e8a8109a0",
+        "revCount": 974,
+        "type": "git",
+        "url": "file:///home/dk/code/agora"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://dk@dklaassen.de/home/dk/code/agora"
+      }
+    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -478,6 +501,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "agora": "agora",
         "claude-swap": "claude-swap",
         "claudecode-nvim": "claudecode-nvim",
         "disko": "disko",
