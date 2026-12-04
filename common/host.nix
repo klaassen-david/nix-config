@@ -104,6 +104,11 @@ in
         default = config.host.role != "vps";
         description = "push every freshly built store path to the self-hosted attic cache (common/modules/attic); defaults on for non-server hosts, off for the vps that hosts the cache";
       };
+      agora = mkOption {
+        type = types.bool;
+        default = false;
+        description = "the agora overlay with its user unit, media keys and bar blocks (home-manager/modules/agora); desktop roles only";
+      };
     };
 
     # Reasserted at every boot by common/modules/charge-limit. null leaves whatever
@@ -383,6 +388,12 @@ in
           (config.host.role == "laptop" || config.host.role == "tower")
           -> config.host.browser != null;
         message = "host.browser must be set for laptop/tower roles";
+      }
+      {
+        # its module lives in the desktop home-manager bundle only
+        assertion =
+          config.host.capabilities.agora -> (config.host.role == "laptop" || config.host.role == "tower");
+        message = "host.capabilities.agora needs a laptop/tower role (home-manager/modules/desktop)";
       }
     ];
 
