@@ -26,6 +26,7 @@
     gpuPowerLimitWatts = 280;
     display.primary = "DP-3";
     display.startupWorkspace = 2;
+    network.device = "enp42s0";
     theme.wallpaper = "/home/dk/wallpaper/current";
     theme.opacity = 0.8; # terminal (stylix opacity.terminal)
     browser = "waterfox";

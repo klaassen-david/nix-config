@@ -178,6 +178,14 @@ in
       description = "workspace to focus once sway starts; null keeps sway's default";
     };
 
+    # decisions/bar-net-device.md: unset, an exit host's bar shows the GRE relay
+    network.device = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "wlp1s0";
+      description = "interface the bar's network block shows; null lets i3status-rs pick the default route with the lowest metric";
+    };
+
     # Which browser links open in, and which one sway starts at login
     # (home-manager/modules/browser). All of them stay installed either way;
     # this only moves the default.
@@ -382,6 +390,13 @@ in
           (config.host.role == "laptop" || config.host.role == "tower")
           -> config.host.display.primary != null;
         message = "host.display.primary must be set for laptop/tower roles";
+      }
+      {
+        # only the bar reads it, in the desktop home-manager bundle
+        assertion =
+          config.host.network.device != null
+          -> (config.host.role == "laptop" || config.host.role == "tower");
+        message = "host.network.device needs a laptop/tower role (home-manager/modules/sway/i3status-rust)";
       }
       {
         assertion =

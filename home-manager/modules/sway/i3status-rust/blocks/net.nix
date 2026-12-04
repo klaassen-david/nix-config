@@ -1,4 +1,4 @@
-{ ... }:
+{ host, lib, ... }:
 
 {
   block = "net";
@@ -12,4 +12,8 @@
       cmd = "ghostty-window nmtui";
     }
   ];
+}
+# unset, an exit host's relay route wins the pick (decisions/bar-net-device.md)
+// lib.optionalAttrs (host.network.device != null) {
+  device = "^${host.network.device}$";
 }

@@ -22,6 +22,7 @@
     stateVersion = "25.05";
     gpu = "amdgpu";
     display.primary = "eDP-1";
+    network.device = "wlp1s0";
     browser = "waterfox";
     theme.opacity = 0.8; # terminal (stylix opacity.terminal)
     capabilities = {
