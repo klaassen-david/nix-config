@@ -44,6 +44,9 @@ let
       ./blocks/memory.nix
       ./blocks/cpu.nix
       ./blocks/sound.nix
+    ]
+    ++ lib.optional host.capabilities.agora (block ./blocks/display.nix)
+    ++ map block [
       ./blocks/calendar.nix
       ./blocks/time.nix
     ]

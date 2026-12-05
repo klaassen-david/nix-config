@@ -213,6 +213,9 @@ Ranked by value-to-effort. Each expands in its own section below.
     temperature by 275 K, Shift the brightness by 5 %, Mod4+p blanks the
     screens until the next input.
   - a dock with the BenQs gives `hermes-work-02` within a second.
+  - the bar's display block: the glyph alone at 6500 K and 100 %, the values
+    after Ctrl or Shift with a brightness key, a left click resets them and
+    sets the backlight to 0 %.
   - lid closed, externals unplugged: no output lights up.
   - hestia: `hestia-home` with the Philips at 3840x2160@240Hz, the bar and
     its tray on DP-3 and DP-1, workspaces 1, 2, 3 on DP-1, DP-3, HDMI-A-1.

@@ -39,6 +39,18 @@ the bar's `custom_dbus` block and signal-driven re-reads (agora Q268);
 `agora watch W | jq …`, which each restart of the bar left running (agora
 Q303).
 
+**Display block** (agora Q309 [USER 2026-12-04]: "agora should replace the
+backend for the bar and provide default reset functionality"): where agora
+runs, a block over `agora watch display` shows the colour temperature when it
+is not 6500 K and the software brightness when it is not 100 %, the glyph
+alone (Idle) while both are neutral, Warning while the compositor refuses an
+output's gamma to agora. Its left click is `display.reset`: 6500 K, 100 % and
+the backlight to `[display] reset_backlight`, 0 % (agora Q334 [USER
+2026-12-06]: "default should set the backlight to 0%"; 100 % by the "yes" of
+2026-12-05 before that). Its middle click opens
+agora's display panel, as the VPN block's does. The backlight is not shown:
+the brightness keys step it, and swayosd showed nothing for it before either.
+
 **Chords**: `Mod1+m` opens agora (`agora toggle`), `Mod1+Shift+n` starts
 quick mode. `Mod1+n` stays with swaync until agora takes over notifications.
 

@@ -186,4 +186,6 @@ changes (old ruling stays in the file as history).
   On by default for the laptop and tower roles, hestia too [USER 2026-12-05].
   The bar's charge-limit, power-profile and VPN blocks read `agora watch`;
   the VPN block's middle click opens agora's VPN panel.
+  A display block shows a temperature or brightness that is not neutral; its
+  left click resets both and the backlight.
   [USER 2026-12-05; amends 2026-12-04]
