@@ -28,6 +28,12 @@ capability, `chargeLimitPercent`) does not reach the copy: edit it by hand.
 **Chords**: `Mod1+m` opens agora (`agora toggle`), `Mod1+Shift+n` starts
 quick mode. `Mod1+n` stays with swaync until agora takes over notifications.
 
+**sway** binds both chords as two literals in `home-manager/modules/sway`.
+`[quick] toggle_sway_key` and `sway_key` in `~/.config/agora/agora.toml` must
+name the same keys, by hand (agora Q286 asked for one value on both sides,
+which needs the module's config). The four media keys run `agora run media.*`
+(agora Q278). The volume keys stay with swayosd.
+
 **hestia** stays off until the user says (agora Q347). Its files in
 `examples/hosts/hestia/` keep `surfaces.hidden = "keep"` for its Nvidia card
 (agora Q206) and turn off the widgets it lacks.

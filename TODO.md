@@ -188,6 +188,8 @@ Ranked by value-to-effort. Each expands in its own section below.
   hestia follows with `capabilities.agora = true` when the user says.
   Verify:
   - `systemctl --user status agora`: active.
+  - `Mod1+m` opens agora, `Mod1+Shift+n` starts quick mode, and the media
+    keys drive a player.
   - `agora about`: `armed: yes`.
 
 ## Theming — stylix

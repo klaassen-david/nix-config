@@ -74,6 +74,10 @@ in
             '';
           }
         );
+        # Media keys: agora picks the player itself (no playerctld, ../agora);
+        # its action ids carry playerctl's verbs. Volume stays with swayosd.
+        player =
+          verb: if host.capabilities.agora then "exec agora run media.${verb}" else "exec playerctl ${verb}";
       in
       {
         terminal = "ghostty-window"; # ../ghostty
@@ -119,10 +123,10 @@ in
             "XF86AudioMute" = "exec swayosd-client --output-volume mute-toggle";
             "XF86AudioRaiseVolume" = "exec swayosd-client --output-volume raise";
             "XF86AudioLowerVolume" = "exec swayosd-client --output-volume lower";
-            "XF86AudioPlay" = "exec playerctl play-pause";
-            "XF86AudioPause" = "exec playerctl play-pause";
-            "XF86AudioPrev" = "exec playerctl previous";
-            "XF86AudioNext" = "exec playerctl next";
+            "XF86AudioPlay" = player "play-pause";
+            "XF86AudioPause" = player "play-pause";
+            "XF86AudioPrev" = player "previous";
+            "XF86AudioNext" = player "next";
             "XF86MonBrightnessDown" = "exec brightnessctl set 5%-";
             "XF86MonBrightnessUp" = "exec brightnessctl set 5%+";
             "Ctrl+XF86MonBrightnessDown" =
@@ -144,6 +148,11 @@ in
           # dvorak that keycode is `l`.
           // lib.optionalAttrs (host.role == "laptop") {
             "--to-code Mod4+p" = "exec ${screenOff}";
+          }
+          # `[quick] toggle_sway_key` and `sway_key` in ~/.config/agora/agora.toml must name these keys
+          // lib.optionalAttrs host.capabilities.agora {
+            "Mod1+m" = "exec agora toggle";
+            "Mod1+Shift+n" = "exec agora quick";
           }
         );
       };

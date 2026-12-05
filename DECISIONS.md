@@ -167,6 +167,7 @@ changes (old ruling stays in the file as history).
   `host.capabilities.agora` is on (hermes first, never headless); its input
   comes from olympus, spelled like trainer's.
   `Mod1+m` opens agora, `Mod1+Shift+n` starts quick mode.
+  sway binds both, and the media keys to `agora run`.
   The module writes no config: `~/.config/agora/*.toml` is kept by hand,
   starting from agora's `examples/hosts/<host>/`.
   hestia stays off until the user says.
