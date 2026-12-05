@@ -25,6 +25,19 @@ written from the host struct. They are copied once into `~/.config/agora/`, and 
 check-config` checks the copy. A later change of the host struct (an exit, a
 capability, `chargeLimitPercent`) does not reach the copy: edit it by hand.
 
+**Bar**: the charge-limit, power-profile and VPN blocks are `persistent`
+blocks over `agora watch W -- jq …` (one JSON line per change, agora Q268,
+Q303), and their clicks run `agora run`. The VPN block's middle click opens
+agora's VPN panel (`agora show --panel vpn`, agora Q318) in place of a
+terminal with `vpn status`. jq maps the line to the bar's glyphs
+and states (agora Q269, Q298). agora starts jq itself and ends it when the
+bar's pipe closes, so an in-place restart of i3status-rs (USR2 on a config
+change) leaves nothing running. Nothing polls, and the reconcile service no
+longer signals the bar. Hosts without agora keep the old blocks. Rejected:
+the bar's `custom_dbus` block and signal-driven re-reads (agora Q268);
+`agora watch W | jq …`, which each restart of the bar left running (agora
+Q303).
+
 **Chords**: `Mod1+m` opens agora (`agora toggle`), `Mod1+Shift+n` starts
 quick mode. `Mod1+n` stays with swaync until agora takes over notifications.
 

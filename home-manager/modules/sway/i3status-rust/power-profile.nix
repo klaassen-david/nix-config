@@ -47,9 +47,14 @@ rec {
   # `refresh` is how anything that changes the profile out of band tells it. One
   # expression for the subscriber and the sender. pkill exits 1 when no bar is
   # running -- the login-time reconcile below runs before the bar exists -- which
-  # would otherwise fail the unit.
+  # would otherwise fail the unit. With agora the block follows the profile
+  # through `agora watch` and needs no signal.
   updateSignal = 4;
-  refresh = "${pkgs.procps}/bin/pkill -SIGRTMIN+${toString updateSignal} i3status-rs || true";
+  refresh =
+    if host.capabilities.agora then
+      ""
+    else
+      "${pkgs.procps}/bin/pkill -SIGRTMIN+${toString updateSignal} i3status-rs || true";
 
   # The one place the profile rule lives: lid closed *and no external display* ->
   # power-saver (wins the closed+charging overlap), else on AC -> performance,

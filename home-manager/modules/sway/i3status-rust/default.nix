@@ -19,6 +19,7 @@ let
   helpers = import ./helpers.nix {
     inherit pkgs lib;
     colors = config.lib.stylix.colors.withHashtag;
+    agora = config.programs.agora.package;
   };
   powerProfile = import ./power-profile.nix { inherit pkgs lib host; };
 

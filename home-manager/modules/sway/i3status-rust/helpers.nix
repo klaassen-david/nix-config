@@ -2,12 +2,13 @@
   pkgs,
   lib,
   colors, # config.lib.stylix.colors.withHashtag
+  agora, # config.programs.agora.package, read by agoraWatch only
 }:
 
 # Shared vocabulary for ./blocks/*: the pango wrapper every icon goes through,
-# the on/off colours, and the unit viewer the service blocks middle-click into.
-# ./default.nix splats this into every block's arguments, so a block file names
-# only what it uses (`{ wrapIcon, ... }:`).
+# the on/off colours, the unit viewer the service blocks middle-click into, and
+# the agora-fed block. ./default.nix splats this into every block's arguments,
+# so a block file names only what it uses (`{ wrapIcon, ... }:`).
 
 rec {
   defaultIconSize = 1024 * 11;
@@ -38,4 +39,20 @@ rec {
   # Middle-click target for the service blocks: a live, read-only
   # `systemctl status <unit>` in neovim. See ../unit-status-view.nix.
   unitStatusView = pkgs.callPackage ../unit-status-view.nix { };
+
+  # A block fed by `agora watch <widget>` on hosts with agora (../../agora):
+  # one JSON line at start and one per change, which the jq program `mapping`
+  # turns into the bar's {text, state}. Nothing polls. Not current (no daemon,
+  # a failed or stale source): `.current` is false and `.value` is absent.
+  # agora starts jq after `--` itself and ends it when the bar's pipe closes;
+  # behind a shell pipe each in-place restart of the bar (USR2 on a config
+  # change) left a watch and a jq running. Store paths: a new agora changes
+  # the bar's config, so the blocks restart with it.
+  agoraWatch = widget: mapping: {
+    block = "custom";
+    persistent = true;
+    json = true;
+    shell = "sh"; # i3status-rs runs the command with $SHELL, fish here
+    command = "${lib.getExe agora} watch ${widget} -- ${lib.getExe pkgs.jq} --unbuffered -c -f ${pkgs.writeText "agora-${widget}.jq" mapping}";
+  };
 }

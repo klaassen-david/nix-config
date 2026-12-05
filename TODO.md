@@ -191,6 +191,9 @@ Ranked by value-to-effort. Each expands in its own section below.
   - `Mod1+m` opens agora, `Mod1+Shift+n` starts quick mode, and the media
     keys drive a player.
   - `agora about`: `armed: yes`.
+  - The three bar blocks (charge limit, power profile, VPN) show a value; the
+    first two switch on a click, the VPN block's middle click opens agora's
+    VPN panel.
 
 ## Theming — stylix
 

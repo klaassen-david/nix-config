@@ -172,4 +172,6 @@ changes (old ruling stays in the file as history).
   starting from agora's `examples/hosts/<host>/`.
   No playerctld and no playerctl where agora runs.
   hestia stays off until the user says.
+  The bar's charge-limit, power-profile and VPN blocks read `agora watch`;
+  the VPN block's middle click opens agora's VPN panel.
   [USER 2026-12-05; amends 2026-12-04]
