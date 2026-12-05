@@ -48,6 +48,21 @@ name the same keys, by hand (agora Q286 asked for one value on both sides,
 which needs the module's config). The four media keys run `agora run media.*`
 (agora Q278). The volume keys stay with swayosd.
 
+**Display keys** (agora Q309, Q310 b, Q311 b [USER 2026-12-04]; Q333, Q335
+[USER 2026-12-05]): where agora runs, the brightness keys step the backlight
+(`display.backlight-up|down`), Ctrl with them the colour temperature
+(`display.warmer|cooler`), Shift with them the software brightness
+(`display.dimmer|brighter`), and Mod4+p (laptop) runs `display.screen-off`,
+which blanks every output until the next input as the swayidle script did and
+hides the overlay first. One step is `[display] step` of each range, 5 % by
+default ("relative steps should be 5% by default", agora Q333, 2026-12-05
+22:30): 275 K (was 5000 K: twenty presses from 6500 K to 1000 K, was two),
+0.05 of brightness (was 0.1), 5 % of the backlight (as brightnessctl's), down
+to 0 % on that grid (agora Q371 [USER 2026-12-06]). agora
+sets the gamma tables itself, so wl-gammarelay-rs (package and unit) is off
+there: an output's table has one owner. The screen-off script with its
+swayidle is then unused; swayidle has no other job in nix-config.
+
 **hestia** [USER 2026-12-05]: "yes, agora should be the default for all"
 (agora Q347). `host.capabilities.agora` defaults to on for the laptop and
 tower roles, so hestia runs agora as hermes does; olympus and hephaestus have

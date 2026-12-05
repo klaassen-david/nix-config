@@ -209,6 +209,9 @@ Ranked by value-to-effort. Each expands in its own section below.
   Verify:
   - at login `agora timings` says "display: first layout applied", and the
     display cell names the profile (`hermes-solo` alone).
+  - the brightness keys step the backlight by 5 %, Ctrl with them the
+    temperature by 275 K, Shift the brightness by 5 %, Mod4+p blanks the
+    screens until the next input.
   - a dock with the BenQs gives `hermes-work-02` within a second.
   - lid closed, externals unplugged: no output lights up.
   - hestia: `hestia-home` with the Philips at 3840x2160@240Hz, the bar and

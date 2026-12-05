@@ -175,6 +175,8 @@ changes (old ruling stays in the file as history).
   comes from olympus, spelled like trainer's.
   `Mod1+m` opens agora, `Mod1+Shift+n` starts quick mode.
   sway binds both, and the media keys to `agora run`.
+  The brightness, temperature and screen-off keys run `agora run display.*`;
+  no wl-gammarelay-rs where agora runs.
   The module writes no config: `~/.config/agora/*.toml` is kept by hand,
   starting from agora's `examples/hosts/<host>/`.
   Where agora runs, kanshi is off: agora's profiles (kanshi.nix's four, in

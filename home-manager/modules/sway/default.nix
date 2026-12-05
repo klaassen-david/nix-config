@@ -78,6 +78,10 @@ in
         # its action ids carry playerctl's verbs. Volume stays with swayosd.
         player =
           verb: if host.capabilities.agora then "exec agora run media.${verb}" else "exec playerctl ${verb}";
+        # Display keys: agora owns the gamma tables and the backlight where it
+        # runs (no wl-gammarelay-rs there); one step is `[display] step`, 5 %
+        display =
+          action: other: if host.capabilities.agora then "exec agora run display.${action}" else other;
       in
       {
         terminal = "ghostty-window"; # ../ghostty
@@ -127,16 +131,16 @@ in
             "XF86AudioPause" = player "play-pause";
             "XF86AudioPrev" = player "previous";
             "XF86AudioNext" = player "next";
-            "XF86MonBrightnessDown" = "exec brightnessctl set 5%-";
-            "XF86MonBrightnessUp" = "exec brightnessctl set 5%+";
+            "XF86MonBrightnessDown" = display "backlight-down" "exec brightnessctl set 5%-";
+            "XF86MonBrightnessUp" = display "backlight-up" "exec brightnessctl set 5%+";
             "Ctrl+XF86MonBrightnessDown" =
-              "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateTemperature n -5000";
+              display "warmer" "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateTemperature n -5000";
             "Ctrl+XF86MonBrightnessUp" =
-              "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateTemperature n +5000";
+              display "cooler" "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateTemperature n +5000";
             "Shift+XF86MonBrightnessDown" =
-              "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateBrightness d -0.1";
+              display "dimmer" "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateBrightness d -0.1";
             "Shift+XF86MonBrightnessUp" =
-              "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateBrightness d +0.1";
+              display "brighter" "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateBrightness d +0.1";
             "${modifier}+n" = "exec swaync-client -t -sw";
             "${modifier}+p" = "exec grimshot copy area";
             "${modifier}+shift+p" = "exec grimshot copy screen";
@@ -147,7 +151,7 @@ in
           # The Framework 16's F9 (without Fn) sends Super+P. --to-code: under
           # dvorak that keycode is `l`.
           // lib.optionalAttrs (host.role == "laptop") {
-            "--to-code Mod4+p" = "exec ${screenOff}";
+            "--to-code Mod4+p" = display "screen-off" "exec ${screenOff}";
           }
           # `[quick] toggle_sway_key` and `sway_key` in ~/.config/agora/agora.toml must name these keys
           // lib.optionalAttrs host.capabilities.agora {
@@ -211,15 +215,19 @@ in
   # with agora, agora picks the player for the media keys
   services.playerctld.enable = !host.capabilities.agora;
 
-  home.packages = with pkgs; [
-    slurp
-    sway-contrib.grimshot
-    wl-clipboard
-    brightnessctl
-    wl-gammarelay-rs
-    nwg-displays
-    swaynotificationcenter
-  ];
+  home.packages =
+    with pkgs;
+    [
+      slurp
+      sway-contrib.grimshot
+      wl-clipboard
+      brightnessctl
+    ]
+    ++ lib.optional (!host.capabilities.agora) wl-gammarelay-rs
+    ++ [
+      nwg-displays
+      swaynotificationcenter
+    ];
 
   programs.tofi = {
     enable = true;
@@ -267,8 +275,9 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
-  # the Ctrl/Shift+brightness keybindings call it over the session bus
-  systemd.user.services.wl-gammarelay = {
+  # the Ctrl/Shift+brightness keybindings call it over the session bus; agora
+  # holds the gamma tables where it runs, and a table has one owner
+  systemd.user.services.wl-gammarelay = lib.mkIf (!host.capabilities.agora) {
     Unit = {
       Description = "Display temperature and brightness over D-Bus";
       PartOf = [ "graphical-session.target" ];
