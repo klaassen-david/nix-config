@@ -1,0 +1,80 @@
+# agora: the overlay on the desktops [USER 2026-12-05]
+
+**Ruling** [USER 2026-12-05, amends 2026-12-04]: agora (`~/code/agora`, a
+full-screen overlay for sway) is installed by its own home-manager module
+(`home-manager/modules/agora`) where `host.capabilities.agora` is on: hermes
+first, hestia when the user says. Never on headless hosts (an assertion). The
+module installs the package and the user unit and writes no config. agora
+reads `~/.config/agora/*.toml`, kept by hand for now: "do not use the module's
+config yet, as I do not want to have to change the nix-config for changes to
+agora's behavior yet" (agora Q228). The rulings behind it are agora's (Q20,
+Q228, Q278, Q286, Q294, Q315, Q318 in its `docs/questions.md`). The user
+ruled "apply" for this series (agora Q315). This file holds nix-config's part.
+
+**Input**: `git+ssh://dk@dklaassen.de/home/dk/code/agora`, the mirror on
+olympus that agora Q20 names as `git+ssh://olympus/~/code/agora`. Spelled like
+`trainer` (`decisions/trainer.md`) because `sudo nixos-rebuild` evaluates as
+root: root resolves `dklaassen.de` and has dk's key for it through
+`common/common.nix`, while `olympus` is only an alias in dk's own ssh config,
+and only while the mesh is up. Follows `nixpkgs-unstable` and `home-manager`.
+The user chose this spelling over agora Q20's (agora Q294).
+
+**Config on disk**: the starting files per host are in agora's repo under
+`examples/hosts/<host>/`: what the module of 2026-12-04 (below) would have
+written from the host struct. They are copied once into `~/.config/agora/`, and `agora
+check-config` checks the copy. A later change of the host struct (an exit, a
+capability, `chargeLimitPercent`) does not reach the copy: edit it by hand.
+
+**Chords**: `Mod1+m` opens agora (`agora toggle`), `Mod1+Shift+n` starts
+quick mode. `Mod1+n` stays with swaync until agora takes over notifications.
+
+**hestia** stays off until the user says (agora Q347). Its files in
+`examples/hosts/hestia/` keep `surfaces.hidden = "keep"` for its Nvidia card
+(agora Q206) and turn off the widgets it lacks.
+
+**Rejected**: the module's config from the host struct (the 2026-12-04 ruling
+below), and the module's `defaults/` folder under hand-kept files (agora
+Q317 a): both tie agora's config to nix-config while agora's behaviour still
+changes (agora Q228).
+
+*Revisit if*: agora's behaviour has settled (then the module's config from the
+host struct, below, comes back), agora takes over notifications (then `Mod1+n`
+moves to it and swaync goes), or the agora repo gets a public remote (a
+`github:` input).
+
+## History
+
+**Ruling** [USER 2026-12-04]: agora is installed by its own home-manager
+module, which nix-config imports and feeds from the host struct. It is per
+host, `host.capabilities.agora`: hermes first, hestia when the user says
+(agora Q206: `surfaces.hidden = "keep"` on Nvidia, which the module derives
+from `host.gpu`). The details the user left to the supervisor are marked so in
+agora's `docs/questions.md` (Q295 to Q299, Q305, Q317).
+
+**Config on disk**: the user wants the config loaded from disk, so a change
+needs no home-manager change (agora Q228). The module writes its files into
+one folder, linked as `~/.config/agora/defaults`. agora reads a file from
+`~/.config/agora/` when it is there, else from `defaults/` (agora Q317). To
+change a value without a switch, copy the file from `defaults/` into
+`~/.config/agora/` and edit it there. That file replaces the module's file of
+the same name whole, and `agora check-config` says so. Rejected (agora Q317):
+no files from the module (the host's values typed by hand), and a merge key by
+key.
+
+**Chords**: both are set once in `home-manager/modules/agora`, as agora's
+`[quick]` values, and sway binds them from there, so the two cannot differ
+(agora Q286).
+
+**Widgets**: agora has no hardware detection at run time, and a widget whose
+source is missing shows as failed. So the module sets `show = "off"` from the
+capabilities (battery, chargeLimit, bluetooth, sshServer) and, for the power
+profile, from `services.power-profiles-daemon.enable` (no capability says it,
+agora Q295). The network widget stays on every host: it shows wired links too
+(agora Q296).
+
+**Shared values**: `[charge-limit] low` is `host.chargeLimitPercent` (an
+assertion holds it to agora's range, read from agora's schema), the power
+profile's manual file is the one `power-profile-reconcile` reads, and `[vpn]
+exits` is `vpn.targets`, the list `vpn egress` itself uses (agora Q299).
+
+**Rejected**: hardware detection at run time (not built in agora, its Q289).

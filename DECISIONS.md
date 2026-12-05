@@ -163,3 +163,11 @@ changes (old ruling stays in the file as history).
 - [stalwart-major](decisions/stalwart-major.md) — olympus stays on the 0.15.5
   pin, no stalwart work until NixOS/nixpkgs#552103 (module for 0.16/1.0+)
   merges [USER 2026-12-14]
+- [agora](decisions/agora.md) — agora's own home-manager module where
+  `host.capabilities.agora` is on (hermes first, never headless); its input
+  comes from olympus, spelled like trainer's.
+  `Mod1+m` opens agora, `Mod1+Shift+n` starts quick mode.
+  The module writes no config: `~/.config/agora/*.toml` is kept by hand,
+  starting from agora's `examples/hosts/<host>/`.
+  hestia stays off until the user says.
+  [USER 2026-12-05; amends 2026-12-04]

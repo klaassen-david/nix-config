@@ -9,6 +9,7 @@
     ../nextcloud-sync
     ../calendar
     ../theme
+    ../agora # active with host.capabilities.agora
   ];
 
   home.packages = with pkgs; [

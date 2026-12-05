@@ -172,6 +172,24 @@ Ranked by value-to-effort. Each expands in its own section below.
   the wg-quick olympus tunnel is gone; one block shows `vpn status` (exit, home,
   down). Verified: `nix build .#checks.x86_64-linux.hermes`.
 
+- [ ] **agora: go live on hermes** `[manual]`
+  The series is in (`home-manager/modules/agora`, `decisions/agora.md`). Its
+  flake input points at a mirror on olympus that is empty until the push, and
+  its lock entry was made from `git+file:///home/dk/code/agora`. In order:
+  `git -C ~/code/agora push -u origin main` (`origin` is `olympus:code/agora`,
+  and `main` has no upstream yet); `nix flake update agora` here;
+  `mkdir -p ~/.config/agora && cp -n ~/code/agora/examples/hosts/hermes/*.toml
+  ~/.config/agora/` (the module writes no config; `agora check-config` checks
+  the copy; no `~/.config/agora` on 2026-12-05);
+  `rm ~/.config/systemd/user/agora.service` if a hand-copied unit is there
+  (home-manager links its own unit to that path; none there on 2026-12-05);
+  `nix flake check`; `sudo nixos-rebuild switch --flake .#hermes` (sd-switch
+  starts the new unit, since the active `graphical-session.target` wants it).
+  hestia follows with `capabilities.agora = true` when the user says.
+  Verify:
+  - `systemctl --user status agora`: active.
+  - `agora about`: `armed: yes`.
+
 ## Theming — stylix
 
 Decided: [decisions/theming-stylix.md](decisions/theming-stylix.md).
