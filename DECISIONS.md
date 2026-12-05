@@ -170,14 +170,15 @@ changes (old ruling stays in the file as history).
   pin, no stalwart work until NixOS/nixpkgs#552103 (module for 0.16/1.0+)
   merges [USER 2026-12-14]
 - [agora](decisions/agora.md) — agora's own home-manager module where
-  `host.capabilities.agora` is on (hermes first, never headless); its input
+  `host.capabilities.agora` is on (by default on the desktops, never
+  headless); its input
   comes from olympus, spelled like trainer's.
   `Mod1+m` opens agora, `Mod1+Shift+n` starts quick mode.
   sway binds both, and the media keys to `agora run`.
   The module writes no config: `~/.config/agora/*.toml` is kept by hand,
   starting from agora's `examples/hosts/<host>/`.
   No playerctld and no playerctl where agora runs.
-  hestia stays off until the user says.
+  On by default for the laptop and tower roles, hestia too [USER 2026-12-05].
   The bar's charge-limit, power-profile and VPN blocks read `agora watch`;
   the VPN block's middle click opens agora's VPN panel.
   [USER 2026-12-05; amends 2026-12-04]

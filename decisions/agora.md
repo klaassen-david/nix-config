@@ -2,8 +2,9 @@
 
 **Ruling** [USER 2026-12-05, amends 2026-12-04]: agora (`~/code/agora`, a
 full-screen overlay for sway) is installed by its own home-manager module
-(`home-manager/modules/agora`) where `host.capabilities.agora` is on: hermes
-first, hestia when the user says. Never on headless hosts (an assertion). The
+(`home-manager/modules/agora`) where `host.capabilities.agora` is on, by
+default on every desktop host (hermes and hestia, agora Q347). Never on
+headless hosts (an assertion). The
 module installs the package and the user unit and writes no config. agora
 reads `~/.config/agora/*.toml`, kept by hand for now: "do not use the module's
 config yet, as I do not want to have to change the nix-config for changes to
@@ -47,9 +48,11 @@ name the same keys, by hand (agora Q286 asked for one value on both sides,
 which needs the module's config). The four media keys run `agora run media.*`
 (agora Q278). The volume keys stay with swayosd.
 
-**hestia** stays off until the user says (agora Q347). Its files in
-`examples/hosts/hestia/` keep `surfaces.hidden = "keep"` for its Nvidia card
-(agora Q206) and turn off the widgets it lacks.
+**hestia** [USER 2026-12-05]: "yes, agora should be the default for all"
+(agora Q347). `host.capabilities.agora` defaults to on for the laptop and
+tower roles, so hestia runs agora as hermes does; olympus and hephaestus have
+no desktop. Its files in `examples/hosts/hestia/` keep `surfaces.hidden =
+"keep"` for its Nvidia card (agora Q206) and turn off the widgets it lacks.
 
 **playerctl**: where agora runs, `services.playerctld` and hermes's
 `playerctl` package go. agora orders the players itself (agora Q274), and
@@ -102,3 +105,6 @@ profile's manual file is the one `power-profile-reconcile` reads, and `[vpn]
 exits` is `vpn.targets`, the list `vpn egress` itself uses (agora Q299).
 
 **Rejected**: hardware detection at run time (not built in agora, its Q289).
+
+**hestia** (until agora Q347): `host.capabilities.agora` was off by default and
+on for hermes only; hestia stayed off until the user said.

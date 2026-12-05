@@ -178,14 +178,16 @@ Ranked by value-to-effort. Each expands in its own section below.
   its lock entry was made from `git+file:///home/dk/code/agora`. In order:
   `git -C ~/code/agora push -u origin main` (`origin` is `olympus:code/agora`,
   and `main` has no upstream yet); `nix flake update agora` here;
-  `mkdir -p ~/.config/agora && cp -n ~/code/agora/examples/hosts/hermes/*.toml
-  ~/.config/agora/` (the module writes no config; `agora check-config` checks
-  the copy; no `~/.config/agora` on 2026-12-05);
+  the host files are in `~/.config/agora/` (copied from agora's
+  `examples/hosts/<host>/` by the supervisor on 2026-12-05, agora Q349; the
+  module writes no config; `agora check-config` checks them);
   `rm ~/.config/systemd/user/agora.service` if a hand-copied unit is there
   (home-manager links its own unit to that path; none there on 2026-12-05);
   `nix flake check`; `sudo nixos-rebuild switch --flake .#hermes` (sd-switch
   starts the new unit, since the active `graphical-session.target` wants it).
-  hestia follows with `capabilities.agora = true` when the user says.
+  hestia has agora by default too (agora Q347): the same steps there with
+  `.#hestia`. Its switch starts agora.service, turns playerctld off, and its
+  bar's VPN block reads agora; swaync keeps Mod1+n.
   Verify:
   - `systemctl --user status agora`: active.
   - `Mod1+m` opens agora, `Mod1+Shift+n` starts quick mode, and the media

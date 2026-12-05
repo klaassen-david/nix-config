@@ -32,7 +32,6 @@
       fingerprint = true;
       chargeLimit = true;
       lid = true;
-      agora = true;
     };
     chargeLimitPercent = 60;
     # second restic repo of the fleet: pulls mail from olympus on its own;

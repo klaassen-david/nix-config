@@ -106,8 +106,8 @@ in
       };
       agora = mkOption {
         type = types.bool;
-        default = false;
-        description = "the agora overlay with its user unit, media keys and bar blocks (home-manager/modules/agora); desktop roles only";
+        default = config.host.role == "laptop" || config.host.role == "tower";
+        description = "the agora overlay with its user unit, media keys and bar blocks (home-manager/modules/agora); defaults on for the desktop roles, desktop roles only";
       };
     };
 
