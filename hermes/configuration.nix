@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -133,11 +134,14 @@
     };
   };
 
-  environment.systemPackages = with pkgs; [
-    playerctl
-    calibre
-    framework-tool
-  ];
+  environment.systemPackages =
+    with pkgs;
+    [
+      calibre
+      framework-tool
+    ]
+    # agora's media keys need neither playerctl nor playerctld
+    ++ lib.optional (!config.host.capabilities.agora) playerctl;
 
   services.upower = {
     enable = true;

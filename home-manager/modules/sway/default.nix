@@ -209,7 +209,8 @@ in
   '';
 
   services.kanshi.enable = true;
-  services.playerctld.enable = true;
+  # with agora, agora picks the player for the media keys
+  services.playerctld.enable = !host.capabilities.agora;
 
   home.packages = with pkgs; [
     slurp

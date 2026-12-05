@@ -170,5 +170,6 @@ changes (old ruling stays in the file as history).
   sway binds both, and the media keys to `agora run`.
   The module writes no config: `~/.config/agora/*.toml` is kept by hand,
   starting from agora's `examples/hosts/<host>/`.
+  No playerctld and no playerctl where agora runs.
   hestia stays off until the user says.
   [USER 2026-12-05; amends 2026-12-04]

@@ -38,6 +38,11 @@ which needs the module's config). The four media keys run `agora run media.*`
 `examples/hosts/hestia/` keep `surfaces.hidden = "keep"` for its Nvidia card
 (agora Q206) and turn off the widgets it lacks.
 
+**playerctl**: where agora runs, `services.playerctld` and hermes's
+`playerctl` package go. agora orders the players itself (agora Q274), and
+playerctld moved the keys to a paused tab on a seek. Rejected: keeping
+playerctld next to agora.
+
 **Rejected**: the module's config from the host struct (the 2026-12-04 ruling
 below), and the module's `defaults/` folder under hand-kept files (agora
 Q317 a): both tie agora's config to nix-config while agora's behaviour still
