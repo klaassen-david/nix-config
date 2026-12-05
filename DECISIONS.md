@@ -177,6 +177,9 @@ changes (old ruling stays in the file as history).
   sway binds both, and the media keys to `agora run`.
   The module writes no config: `~/.config/agora/*.toml` is kept by hand,
   starting from agora's `examples/hosts/<host>/`.
+  Where agora runs, kanshi is off: agora's profiles (kanshi.nix's four, in
+  `widgets.toml`) arrange the outputs; nwg-displays stays until agora's
+  arrange panel is approved.
   No playerctld and no playerctl where agora runs.
   On by default for the laptop and tower roles, hestia too [USER 2026-12-05].
   The bar's charge-limit, power-profile and VPN blocks read `agora watch`;

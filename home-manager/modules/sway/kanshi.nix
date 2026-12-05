@@ -89,7 +89,7 @@ in
   # restart also recovers when a stray nested sway left the user manager pointing
   # at a dead wayland socket (kanshi would otherwise crash-loop into its start
   # limit with "failed to connect to display").
-  wayland.windowManager.sway.config.startup = [
+  wayland.windowManager.sway.config.startup = lib.mkIf config.services.kanshi.enable [
     {
       command = "systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK DISPLAY && systemctl --user restart kanshi.service";
       always = true;
@@ -97,7 +97,9 @@ in
   ];
 
   services.kanshi = {
-    enable = true;
+    # with agora, its profiles in ~/.config/agora/widgets.toml arrange the
+    # outputs, also after a reload (decisions/agora.md)
+    enable = !host.capabilities.agora;
     systemdTarget = "sway-session.target";
     settings = [
 
@@ -230,7 +232,7 @@ in
   # leaves the unit byte-identical and sd-switch won't restart it on rebuild — the
   # daemon keeps applying its stale in-memory profile until manually restarted.
   # Trigger a restart whenever the generated config changes so a rebuild re-applies.
-  systemd.user.services.kanshi.Unit.X-Restart-Triggers = [
-    config.xdg.configFile."kanshi/config".source
-  ];
+  systemd.user.services.kanshi = lib.mkIf config.services.kanshi.enable {
+    Unit.X-Restart-Triggers = [ config.xdg.configFile."kanshi/config".source ];
+  };
 }

@@ -208,7 +208,6 @@ in
     };
   '';
 
-  services.kanshi.enable = true;
   # with agora, agora picks the player for the media keys
   services.playerctld.enable = !host.capabilities.agora;
 

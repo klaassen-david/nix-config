@@ -59,12 +59,29 @@ no desktop. Its files in `examples/hosts/hestia/` keep `surfaces.hidden =
 playerctld moved the keys to a paused tab on a seek. Rejected: keeping
 playerctld next to agora.
 
+**Displays** (agora arc 4): where agora runs, kanshi is off, and so is the
+`exec_always` that restarted it at a sway reload. agora's profiles arrange the
+outputs at login, at a hotplug, at a lid event and after a reload (agora Q307
+a, Q308 a [USER 2026-12-04]; Q328, Q329, Q331 [USER 2026-12-05]). The
+profiles are kanshi.nix's four, kept by hand in `~/.config/agora/widgets.toml`
+(starting files in agora's `examples/hosts/<host>/`), not written by the
+module (agora Q228 [USER 2026-12-05]). kanshi.nix keeps them for hosts without
+agora, so a changed profile is changed in both places. With no exact match
+agora applies the profile that covers the most connected outputs, else it
+enables every screen at its best mode, side by side. sway's lid `bindswitch`
+stays: at a close, an open and a reload it and agora end in the same state
+(agora's design, part 3). nwg-displays stays until agora's arrange panel is
+approved: the panel is built, arranges one row, and its layout stays only when
+kept within its countdown. A layout made with nwg-displays lasts until the
+next hotplug, and `agora run display.save` keeps it as a profile.
+
 **Rejected**: the module's config from the host struct (the 2026-12-04 ruling
 below), and the module's `defaults/` folder under hand-kept files (agora
 Q317 a): both tie agora's config to nix-config while agora's behaviour still
 changes (agora Q228).
 
-*Revisit if*: agora's behaviour has settled (then the module's config from the
+*Revisit if*: agora's arrange panel is approved (then nwg-displays goes where
+agora runs), agora's behaviour has settled (then the module's config from the
 host struct, below, comes back), agora takes over notifications (then `Mod1+n`
 moves to it and swaync goes), or the agora repo gets a public remote (a
 `github:` input).

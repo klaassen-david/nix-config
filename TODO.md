@@ -197,7 +197,22 @@ Ranked by value-to-effort. Each expands in its own section below.
     first two switch on a click, the VPN block's middle click opens agora's
     VPN panel.
 
-## Theming — stylix
+- [ ] **agora: arc 4 on hermes and hestia (displays)** `[manual]`
+  After "agora: go live on hermes". The series is in (agora Q351 [USER
+  2026-12-06]) and turns kanshi off where agora runs, so the lock must name
+  an agora with arc 4. The profiles are in each host's `~/.config/agora/widgets.toml`
+  (copied by the supervisor on 2026-12-05, agora Q349): `agora check-config`
+  checks them. Without them agora applies "no profile", every screen at its
+  best mode, side by side.
+  Then `nix flake check` and `sudo nixos-rebuild switch --flake .#hermes`
+  (`.#hestia` there).
+  Verify:
+  - at login `agora timings` says "display: first layout applied", and the
+    display cell names the profile (`hermes-solo` alone).
+  - a dock with the BenQs gives `hermes-work-02` within a second.
+  - lid closed, externals unplugged: no output lights up.
+  - hestia: `hestia-home` with the Philips at 3840x2160@240Hz, the bar and
+    its tray on DP-3 and DP-1, workspaces 1, 2, 3 on DP-1, DP-3, HDMI-A-1.
 
 Decided: [decisions/theming-stylix.md](decisions/theming-stylix.md).
 
