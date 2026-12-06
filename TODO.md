@@ -174,10 +174,11 @@ Ranked by value-to-effort. Each expands in its own section below.
 
 - [ ] **agora: go live on hermes** `[manual]`
   The series is in (`home-manager/modules/agora`, `decisions/agora.md`). Its
-  flake input points at a mirror on olympus that is empty until the push, and
-  its lock entry was made from `git+file:///home/dk/code/agora`. In order:
-  `git -C ~/code/agora push -u origin main` (`origin` is `olympus:code/agora`,
-  and `main` has no upstream yet); `nix flake update agora` here;
+  flake input is the mirror on olympus, pushed on 2026-12-06, and the lock
+  names agora `891b272` of that day, an agora with arc 4 (agora Q362 [USER
+  2026-12-06]). A newer agora: `git -C ~/code/agora push origin main`
+  (`origin` is `olympus:code/agora`), then `nix flake update agora` here.
+  In order:
   the host files are in `~/.config/agora/` (copied from agora's
   `examples/hosts/<host>/` by the supervisor on 2026-12-05, agora Q349; the
   module writes no config; `agora check-config` checks them);
