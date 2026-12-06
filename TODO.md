@@ -175,7 +175,7 @@ Ranked by value-to-effort. Each expands in its own section below.
 - [ ] **agora: go live on hermes** `[manual]`
   The series is in (`home-manager/modules/agora`, `decisions/agora.md`). Its
   flake input is the mirror on olympus, pushed on 2026-12-06, and the lock
-  names agora `891b272` of that day, an agora with arc 4 (agora Q362 [USER
+  names agora `e551b35` of that day, an agora with arc 4 (agora Q362 [USER
   2026-12-06]). A newer agora: `git -C ~/code/agora push origin main`
   (`origin` is `olympus:code/agora`), then `nix flake update agora` here.
   In order:
