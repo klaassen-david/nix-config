@@ -26,6 +26,11 @@ in
     enable = true;
     defaultEditor = true;
 
+    # vim.loader caches module paths and bytecode: startup ~140 -> ~80 ms on hermes.
+    # byteCompileLua adds nothing on top; combinePlugins saves ~6 ms but needs
+    # standalonePlugins for three file collisions (one per host colorscheme).
+    luaLoader.enable = true;
+
     globals.mapleader = " ";
 
     opts = {
