@@ -76,7 +76,7 @@ in
         );
       in
       {
-        terminal = "ghostty";
+        terminal = "ghostty-window"; # ../ghostty
         inherit modifier;
         menu = "tofi-run | xargs swaymsg exec -- ${appScope}";
         startup =

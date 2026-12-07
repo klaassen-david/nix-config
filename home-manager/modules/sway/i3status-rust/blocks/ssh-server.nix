@@ -50,7 +50,7 @@
     }
     {
       button = "middle";
-      cmd = "ghostty -e ${unitStatusView}/bin/unit-status-view sshd.service";
+      cmd = "ghostty-window ${unitStatusView}/bin/unit-status-view sshd.service";
     }
   ];
 }

@@ -17,7 +17,7 @@
     genericName = "File Manager";
     comment = "Blazing fast terminal file manager written in Rust, based on async I/O";
     icon = "yazi";
-    exec = "ghostty -e yazi %f";
+    exec = "ghostty-window yazi %f";
     terminal = false;
     type = "Application";
     mimeType = [ "inode/directory" ];

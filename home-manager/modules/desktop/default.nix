@@ -45,7 +45,7 @@
   xdg.desktopEntries.nvim-ghostty = {
     name = "Neovim (ghostty)";
     genericName = "Text Editor";
-    exec = "ghostty -e nvim %F";
+    exec = "ghostty-window nvim %F";
     terminal = false;
     icon = "nvim";
     categories = [ "Utility" "TextEditor" ];

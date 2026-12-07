@@ -22,7 +22,7 @@
   click = [
     {
       button = "middle";
-      cmd = "ghostty -e ikhal";
+      cmd = "ghostty-window ikhal";
     }
   ];
 }

@@ -9,7 +9,7 @@
   click = [
     {
       button = "middle";
-      cmd = "ghostty -e nmtui";
+      cmd = "ghostty-window nmtui";
     }
   ];
 }

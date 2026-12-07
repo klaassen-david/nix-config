@@ -13,7 +13,7 @@
   click = [
     {
       button = "middle";
-      cmd = "ghostty -e sh -c 'vpn status; read -r _'";
+      cmd = "ghostty-window sh -c 'vpn status; read -r _'";
     }
   ];
 }
