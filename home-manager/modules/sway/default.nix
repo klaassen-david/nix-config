@@ -7,6 +7,25 @@
   ...
 }:
 
+let
+  sessionVariables = {
+    MOZ_ENABLE_WAYLAND = "1";
+    XDG_CURRENT_DESKTOP = "sway";
+    XDG_SESSION_TYPE = "wayland";
+    QT_QPA_PLATFORM = "wayland";
+    GDK_BACKEND = "wayland";
+  }
+  # If the vulkan renderer stops finding the nvidia ICD or picks the wrong card,
+  # the historical fixes were pointing LD_LIBRARY_PATH / VK_ICD_FILENAMES at
+  # /run/opengl-driver and pinning WLR_DRM_DEVICES to the nvidia card's
+  # /dev/dri/by-path node.
+  // lib.optionalAttrs (host.gpu == "nvidia") {
+    __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+    WLR_RENDERER = "vulkan";
+    WLR_NO_HARDWARE_CURSORS = "1";
+    NIXOS_OZONE_WL = "1";
+  };
+in
 {
   imports = [
     ../browser # defaultBrowser: which browser the startup entry launches
@@ -22,31 +41,11 @@
     extraOptions = lib.optional (host.gpu == "nvidia") "--unsupported-gpu";
     # sway -C needs a renderer, and the build sandbox has no DRM FD to make one
     checkConfig = false;
-    extraSessionCommands =
-      let
-        common = ''
-          export MOZ_ENABLE_WAYLAND=1
-          export XDG_CURRENT_DESKTOP=sway
-          export XDG_SESSION_TYPE=wayland
-          export QT_QPA_PLATFORM=wayland # For Qt apps
-          export GDK_BACKEND=wayland     # For GTK apps
-        '';
-        hostSpecific =
-          if host.gpu == "nvidia" then
-            ''
-              export __GLX_VENDOR_LIBRARY_NAME=nvidia
-              export WLR_RENDERER=vulkan
-              export WLR_NO_HARDWARE_CURSORS=1
-              export NIXOS_OZONE_WL=1
-              # If the vulkan renderer stops finding the nvidia ICD or picks the
-              # wrong card, the historical fixes were pointing LD_LIBRARY_PATH /
-              # VK_ICD_FILENAMES at /run/opengl-driver and pinning WLR_DRM_DEVICES
-              # to the nvidia card's /dev/dri/by-path node.
-            ''
-          else
-            "";
-      in
-      common + hostSpecific;
+    extraSessionCommands = lib.concatStrings (
+      lib.mapAttrsToList (n: v: "export ${n}=${v}\n") sessionVariables
+    );
+    # also into the user manager, for apps it starts (the ghostty service)
+    systemd.variables = lib.mkOptionDefault (lib.attrNames sessionVariables);
 
     config =
       let
