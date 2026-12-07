@@ -1,11 +1,29 @@
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
+let
+  # Init scripts generated at build time. home-manager's `<tool> init fish |
+  # source` starts processes (starship two, plus a psub temp file) in every
+  # shell: 12 ms against 4.8 ms for sourcing files (decisions/fish-startup.md).
+  initFile = name: cmd: pkgs.runCommand "${name}-init.fish" { } "${cmd} > $out";
+  exe = name: lib.getExe config.programs.${name}.package;
+in
 {
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
       set fish_greeting # disable greeting
       fish_vi_key_bindings
+
+      source ${initFile "zoxide" "${exe "zoxide"} init fish"}
+      if test "$TERM" != dumb -a "$TERM" != linux
+        source ${initFile "starship" "${exe "starship"} init fish --print-full-init"}
+      end
+      source ${initFile "nix-your-shell" "${exe "nix-your-shell"} fish"}
     '';
     plugins = [
       {
@@ -74,12 +92,12 @@
 
   programs.starship = {
     enable = true;
-    enableFishIntegration = true;
+    enableFishIntegration = false; # sourced from a generated file, see the let
   };
 
   programs.zoxide = {
     enable = true;
-    enableFishIntegration = true;
+    enableFishIntegration = false; # sourced from a generated file, see the let
   };
 
   programs.fzf = {
@@ -92,6 +110,6 @@
   # dev tools are intact. Unlike any-nix-shell, this also covers `nix develop`.
   programs.nix-your-shell = {
     enable = true;
-    enableFishIntegration = true;
+    enableFishIntegration = false; # sourced from a generated file, see the let
   };
 }
