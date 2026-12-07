@@ -133,6 +133,11 @@ in
 
   programs.dconf.enable = true;
 
+  # Writes icon-theme.cache into the system and per-user profiles (the latter
+  # inherits system.path's postBuild). Without it GTK stats every icon dir on
+  # each start: ~100 ms per cold ghostty. The default follows xserver.enable.
+  gtk.iconCache.enable = true;
+
   xdg.portal = {
     enable = true;
     extraPortals = with pkgs; [
