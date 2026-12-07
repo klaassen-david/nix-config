@@ -101,6 +101,10 @@
   ];
 
   programs.fish.enable = true;
+  # Translates the NixOS env scripts to fish at build time. foreign-env diffed
+  # the whole environment through bash on every start, even for empty scripts:
+  # 34 ms per interactive fish, 17 ms per `fish -c` (decisions/fish-startup.md).
+  programs.fish.useBabelfish = true;
   # NixOS's default aliases would shadow home-manager's eza functions (decisions/ls-eza.md)
   programs.fish.shellAliases = {
     ls = null;

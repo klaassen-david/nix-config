@@ -156,3 +156,6 @@ changes (old ruling stays in the file as history).
 - [ghostty-startup](decisions/ghostty-startup.md) — ghostty runs as an always-on
   user service; windows open over D-Bus (`ghostty-window`), claude.nvim keeps
   `ghostty -e`; GTK icon caches on; Adwaita icons [USER 2026-12-07]
+- [fish-startup](decisions/fish-startup.md) — babelfish instead of foreign-env;
+  starship, zoxide and nix-your-shell init generated at build time
+  [USER 2026-12-07]
