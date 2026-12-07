@@ -17,7 +17,6 @@ in
     enable = true;
     interactiveShellInit = ''
       set fish_greeting # disable greeting
-      fish_vi_key_bindings
 
       source ${initFile "zoxide" "${exe "zoxide"} init fish"}
       if test "$TERM" != dumb -a "$TERM" != linux

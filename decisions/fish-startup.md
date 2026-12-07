@@ -14,8 +14,9 @@ build-time file does the same.
 - `fish -c true`: 22.4 ms, 5.4 ms without fenv. Every tool that runs
   `$SHELL -c` pays this.
 - The three `<tool> init fish | source` lines: 12.0 ms, 4.8 ms as sourced files.
-- Not changed: `fish_vi_key_bindings` (7 ms, the cost of vi mode) and fish's
+- Not changed: ~~`fish_vi_key_bindings` (7 ms, the cost of vi mode)~~ and fish's
   own theme setup (3 ms). The starship prompt takes 3.2 ms per command.
+- Amended [USER 2026-12-07]: vi mode is off, fish uses its default key bindings.
 
 *Revisit if*: nixpkgs makes babelfish the default, or home-manager generates
 these init files itself.
