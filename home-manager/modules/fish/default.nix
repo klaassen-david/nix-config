@@ -52,6 +52,17 @@
       mkcd = {
         body = "mkdir -p $argv && cd $argv[-1]";
       };
+
+      # Attach to the Setrapla supervisor (Claude session in tmux "sup" on vulcanus).
+      osttsup = {
+        description = "Attach to the Setrapla supervisor on vulcanus (tmux session sup)";
+        body = ''
+          echo "Setrapla supervisor on vulcanus. Detach with Ctrl-b, then d (it keeps running)."
+          echo "Scroll back: Ctrl-b, then [ (leave with q)."
+          ssh -t -i ~/.ssh/id_priv -o IdentitiesOnly=yes dk@10.100.1.5 \
+            'tmux attach -t sup \; display-message -d 8000 "Detach: Ctrl-b, then d. Scroll: Ctrl-b, then [ (q leaves)."'
+        '';
+      };
     };
   };
 
