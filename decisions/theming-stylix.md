@@ -15,8 +15,10 @@ per-module literal.
 - Fonts: Noto Sans / Noto Serif, FiraCode Nerd Font for code. Cursor set by
   stylix (Adwaita 24).
 - Sizes stay hand-tuned [USER 2026-11-03]: GTK/apps 12 (zathura too),
-  terminal 17 (ghostty's old 16 in JetBrains Mono), tofi 24; icons stay
-  Breeze (dark). Font *families* always follow stylix — only sizes are pinned.
+  terminal 17 (ghostty's old 16 in JetBrains Mono), tofi 24; ~~icons stay
+  Breeze (dark)~~. Font *families* always follow stylix — only sizes are pinned.
+  Amended [USER 2026-12-07]: icons are Adwaita, for GTK start time
+  (decisions/ghostty-startup.md).
   zathura otherwise follows stylix entirely (colours, opacity).
 - ~~nixvim's own `colorschemes.nord` gives way to stylix's base16 rendering.~~
   Amended [USER 2026-11-04]: stylix's rendering made nvim mostly red under

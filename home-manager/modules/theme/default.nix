@@ -17,12 +17,14 @@
 }:
 
 {
-  # the icon theme from before stylix (it set none, so GTK fell back to Adwaita)
+  # Adwaita, not Breeze: GTK indexes the whole theme on every start, and Breeze
+  # costs ~50 ms more per cold ghostty even with icon caches
+  # (decisions/ghostty-startup.md).
   stylix.icons = {
     enable = true;
-    package = pkgs.kdePackages.breeze-icons;
-    dark = "breeze-dark";
-    light = "breeze";
+    package = pkgs.adwaita-icon-theme;
+    dark = "Adwaita";
+    light = "Adwaita";
   };
 
   # GTK4/libadwaita and the Mozilla apps take light/dark from this portal

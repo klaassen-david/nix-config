@@ -31,7 +31,7 @@ changes (old ruling stays in the file as history).
   `host.theme.*`; the scaffolding stays [USER 2026-08-31]; explicit targets,
   Nord by name, Noto + FiraCode, olympus console only [USER 2026-11-03]; nvim
   renders per a theme -> plugin|mini.base16 map, Nord by its plugin, unmapped
-  schemes rejected [USER 2026-11-04]
+  schemes rejected [USER 2026-11-04]; icons Adwaita, not Breeze [USER 2026-12-07]
 - [hestia-dns-mkforce](decisions/hestia-dns-mkforce.md) — the `mkForce` on
   `networkmanager.dns` is real (resolved.nix defines the option); keep it
   [AGENT 2026-09-07]
