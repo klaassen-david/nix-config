@@ -153,3 +153,6 @@ changes (old ruling stays in the file as history).
 - [vm-test-production-values](decisions/vm-test-production-values.md) — VM tests
   run the modules' production timers, no test-only overrides; a slow test is
   fixed in the production value, behaviour first [USER 2026-11-30]
+- [ghostty-startup](decisions/ghostty-startup.md) — ghostty runs as an always-on
+  user service; windows open over D-Bus (`ghostty-window`), claude.nvim keeps
+  `ghostty -e`; GTK icon caches on; Adwaita icons [USER 2026-12-07]
