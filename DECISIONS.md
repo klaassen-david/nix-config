@@ -149,7 +149,8 @@ changes (old ruling stays in the file as history).
   XWayland/Wine games map qwerty [USER 2026-11-25]
 - [orchestrator-retired](decisions/orchestrator-retired.md) — hestia no longer
   imports the orchestrator module: no unit, nothing at boot; module, state and
-  its backup stay, the coordinator stays [USER 2026-11-20]
+  its backup stay, the coordinator stays [USER 2026-11-20]; the coordinator is
+  mothballed as well, both vhosts gone, only archives kept [USER 2026-12-08]
 - [vm-test-production-values](decisions/vm-test-production-values.md) — VM tests
   run the modules' production timers, no test-only overrides; a slow test is
   fixed in the production value, behaviour first [USER 2026-11-30]

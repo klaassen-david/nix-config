@@ -7,6 +7,9 @@
   ...
 }:
 
+# MOTHBALLED [USER 2026-12-08]: olympus no longer imports this file, both apps
+# are retired (decisions/orchestrator-retired.md).
+#
 # orchestrator.dklaassen.de and coordinator.dklaassen.de: olympus's nginx in
 # front of the hot-swapped apps (./apps.nix, both on hestia), over the mesh.
 # VPN only, like the trainer: public A records to 10.100.0.1 plus the hosts

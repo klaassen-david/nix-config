@@ -1,5 +1,8 @@
 { config, ... }:
 
+# MOTHBALLED [USER 2026-12-08]: no host imports this module
+# (decisions/orchestrator-retired.md).
+#
 # The coordinator (built from olympus:~/code/orchestrator, the monorepo): resource scheduling for builds
 # and agent commands, on hestia only for now (../hot-swap/apps.nix), hot-swapped
 # (../hot-swap, decisions/hot-swap.md): a new version is

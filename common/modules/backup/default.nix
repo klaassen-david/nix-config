@@ -91,6 +91,8 @@ let
   # (../orch-state-backup): hourly and Persistent; three days is a source or a
   # puller cut off, not a quiet stretch. It keeps only the last two snapshots
   # [USER 2026-10-12]: a restore reaches back about two hours, no further.
+  # orch-state is archived [USER 2026-12-08]: no host pulls it, the entry stays
+  # for the flags its remaining snapshots carry.
   sources = {
     mail = {
       flags = "--host olympus --tag mail";

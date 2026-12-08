@@ -9,6 +9,10 @@
 # ---------------------------------------------------------------------------
 # Agent-harness state — orchestrator/coordinator data into the restic repos
 # ---------------------------------------------------------------------------
+# ARCHIVED [USER 2026-12-08]: no host imports this module any more. The
+# orchestrator and coordinator are mothballed; their last snapshots stay in
+# hestia's and hermes's repos (nothing forgets them), restore below.
+#
 # A source of ../backup, filed as --host hestia --tag orch-state
 # (backupRepo.sources.orch-state.flags) by every host that lists "orch-state"
 # in host.backup.pull (hestia, hermes), each into its own repository, hourly

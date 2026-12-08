@@ -11,18 +11,9 @@
     ../common/desktop.nix
     ../common/modules/backup
     ../common/modules/mail-backup
-    ../common/modules/orch-state-backup
-    # hot-swapped from ~/deploy, dashboard proxied by olympus (decisions/hot-swap.md).
-    # The orchestrator is retired and no longer imported
-    # (decisions/orchestrator-retired.md); its module and state stay.
-    ../common/modules/coordinator
     # git for implementer hosts, by forced command (decisions/implementer-host.md)
     ../common/modules/implementer-git
   ];
-
-  # the apps trust olympus's nginx only with the shared proxy key; switch
-  # olympus first (decisions/hot-swap.md, "Proxy key")
-  hotSwap.proxyKey = true;
 
   host = {
     hostName = "hestia";
@@ -43,10 +34,8 @@
     capabilities.wineGaming = true;
     # owns a fleet restic repo (hermes has the other); ../common/modules/backup
     # pulls each listed source into it and verifies the result on a weekly timer
-    backup.pull = [
-      "mail"
-      "orch-state"
-    ];
+    # orch-state is archived (decisions/orch-state-backup.md)
+    backup.pull = [ "mail" ];
     # 510M ESP only fits ~2 kernel+initrd pairs (initrd ~198M each); the
     # default of 10 overflows /boot/efi and breaks the systemd-boot install.
     keepGenerations = 2;

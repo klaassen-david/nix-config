@@ -66,12 +66,10 @@
       publicKeyFile = hostKey name;
     }) keyed;
 
-  # VPN-only vhosts on olympus (modules/trainer, modules/hot-swap/vhosts.nix);
+  # VPN-only vhosts on olympus (modules/trainer);
   # also in public DNS, but a router's DNS-rebind protection may drop the
   # private answer
   networking.hosts."10.100.0.1" = [
     "trainer.dklaassen.de"
-    "orchestrator.dklaassen.de"
-    "coordinator.dklaassen.de"
   ];
 }

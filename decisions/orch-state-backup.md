@@ -71,3 +71,12 @@ WAL triple; keep-last 2 for mail — the user kept mail's history.
 **Revisit if**: the state moves off hestia, a database grows past what an
 hourly `VACUUM INTO` copies in seconds, the night window ever panics during a
 backup, or the night kit's history is no longer read (drop those two paths).
+
+**Archived** [USER 2026-12-08]: the orchestrator and coordinator are
+permanently mothballed; only their archives are kept. Neither hestia nor
+hermes pulls `orch-state` any more (`host.backup.pull = [ "mail" ]`, module no
+longer imported), so the hourly job and its freshness check are gone. The
+existing snapshots stay in both repositories: only the orch-state job ran
+`forget` on them, so nothing evicts them now. The `orch-state` source stays in
+`common/modules/backup` for its flags, the module for its restore notes.
+Trigger: `~/night/orchestrator/state` was deleted and the job failed.
