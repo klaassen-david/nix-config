@@ -202,7 +202,9 @@ in
       };
       options = mkOption {
         type = types.str;
-        default = "grp:win_space_toggle,caps:escape_shifted_capslock";
+        # No grp:* toggle: Win+Space is a sway binding (../home-manager/modules/sway),
+        # because sway forwards keymap-level group keys to the focused client.
+        default = "caps:escape_shifted_capslock";
         description = "xkb options list";
       };
     };

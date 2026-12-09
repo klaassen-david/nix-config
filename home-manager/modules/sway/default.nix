@@ -137,6 +137,8 @@ in
             "${modifier}+p" = "exec grimshot copy area";
             "${modifier}+shift+p" = "exec grimshot copy screen";
             "${modifier}+ctrl+p" = "exec grimshot copy window";
+            # Layout switch as a binding, so sway swallows the key; --locked keeps it in swaylock.
+            "--to-code --locked Mod4+space" = "input type:keyboard xkb_switch_layout next";
           }
           # The Framework 16's F9 (without Fn) sends Super+P. --to-code: under
           # dvorak that keycode is `l`.
