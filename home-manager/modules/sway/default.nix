@@ -153,10 +153,11 @@ in
           // lib.optionalAttrs (host.role == "laptop") {
             "--to-code Mod4+p" = display "screen-off" "exec ${screenOff}";
           }
-          # `[quick] toggle_sway_key` and `sway_key` in ~/.config/agora/agora.toml must name these keys
+          # `[quick] toggle_sway_key` and `sway_key` in ~/.config/agora/agora.toml must name these keys.
+          # --no-repeat: sway 1.12 runs freed bindings when one is unbound during its key repeat.
           // lib.optionalAttrs host.capabilities.agora {
-            "Mod1+m" = "exec agora toggle";
-            "Mod1+Shift+n" = "exec agora quick";
+            "--no-repeat Mod1+m" = "exec agora toggle";
+            "--no-repeat Mod1+Shift+n" = "exec agora quick";
           }
         );
       };
