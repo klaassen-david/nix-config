@@ -29,11 +29,11 @@
 
 stdenv.mkDerivation rec {
   pname = "waterfox-bin-unwrapped";
-  version = "6.7.7";
+  version = "6.7.10";
 
   src = fetchurl {
     url = "https://cdn1.waterfox.net/waterfox/releases/${version}/Linux_x86_64/waterfox-${version}.tar.bz2";
-    hash = "sha256-8KHGIAEU2lMJi78twSc60dnuvg2s5MLtM7eFsZlzLWA=";
+    hash = "sha256-4isA7CxStT2NgnkUcqDn02yC7o74j3qmwRJXdFOqrrc=";
   };
 
   nativeBuildInputs = [
