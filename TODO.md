@@ -68,7 +68,9 @@ Ranked by value-to-effort. Each expands in its own section below.
 
 ## Security
 
-- [ ] **drop the `nixpkgs-php` flake input** `[auto]`
+- [x] **drop the `nixpkgs-php` flake input** `[auto]`
+  *Closed 2026-12-14: the `ec5f00b` lock update brought php84 8.4.28, input and
+  `phpPackage` line removed. Verified: the command below prints `8.4.28`.*
   Pins Nextcloud's PHP to the nixpkgs master fix for CVE-2026-109618/-109619
   (2026-10-22). Once nixos-unstable has php84 >= 8.4.27 (`nix flake update
   nixpkgs-unstable`), remove the input and the `phpPackage` line in
