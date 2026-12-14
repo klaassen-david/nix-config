@@ -160,3 +160,6 @@ changes (old ruling stays in the file as history).
 - [fish-startup](decisions/fish-startup.md) — babelfish instead of foreign-env;
   starship, zoxide and nix-your-shell init generated at build time; no vi mode
   [USER 2026-12-07]
+- [stalwart-major](decisions/stalwart-major.md) — olympus stays on the 0.15.5
+  pin, no stalwart work until NixOS/nixpkgs#552103 (module for 0.16/1.0+)
+  merges [USER 2026-12-14]
