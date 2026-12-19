@@ -30,11 +30,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797671613,
-        "narHash": "sha256-JFW0hs3XXmwpDXE0BIIFSobI4rs7XuWwY5o9jwg08zA=",
+        "lastModified": 1797685949,
+        "narHash": "sha256-X9ABC3Q8pUixsnWfqPGNc69vie+FaSBbSxAE2Ww4zRU=",
         "ref": "refs/heads/main",
-        "rev": "2f4eea63c88ae0529d15eab29787663c6f34e6e4",
-        "revCount": 1705,
+        "rev": "4d08da527cc4495f854acc9516b0c688075d8aa5",
+        "revCount": 1715,
         "type": "git",
         "url": "ssh://dk@dklaassen.de/home/dk/code/agora"
       },
