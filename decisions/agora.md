@@ -152,3 +152,13 @@ exits` is `vpn.targets`, the list `vpn egress` itself uses (agora Q299).
 
 **hestia** (until agora Q347): `host.capabilities.agora` was off by default and
 on for hermes only; hestia stayed off until the user said.
+
+**Backup stamps** [USER 2026-12-06, agora Q365 (a)]: agora's health cell must
+say how old the last real backup is, and reads nothing as root. The alert
+stamp cannot say it: a run that only skips counts as a success and clears it
+(orch-state on hermes failed for days in 2026-12 and the folder was empty). So
+each backup job writes the time of a run that really saved, and restic-check
+of a check that passed, to `/var/lib/backup-stamps/<unit>`
+(`backupRepo.stamp`). agora's `[health.backup.<unit>]` names the file and the
+largest age. Rejected: reading the system journal for restic's "snapshot
+saved" lines, and the alert stamps alone.

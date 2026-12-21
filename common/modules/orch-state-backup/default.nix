@@ -62,7 +62,7 @@
 let
   # the repository, its snapshot flags and the failure alert come from
   # ../backup; this module only gathers the files
-  inherit (backupRepo) env alertHook;
+  inherit (backupRepo) env alertHook stamp;
   src = backupRepo.sources.orch-state;
 
   # both apps share one node (../hot-swap/apps.nix)
@@ -208,6 +208,7 @@ let
       elif [ "$rc" -ne 0 ]; then
         exit "$rc"
       fi
+      ${stamp "orch-state-backup"}
 
       # forget hourly; prune (repacks) once a day, outside the build window
       prune=()

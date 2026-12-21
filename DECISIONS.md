@@ -188,4 +188,6 @@ changes (old ruling stays in the file as history).
   the VPN block's middle click opens agora's VPN panel.
   A display block shows a temperature or brightness that is not neutral; its
   left click resets both and the backlight.
+  Each backup job writes the time of its last real success to
+  `/var/lib/backup-stamps/<unit>`, for agora's health cell [USER 2026-12-06].
   [USER 2026-12-05; amends 2026-12-04]

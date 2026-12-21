@@ -52,6 +52,11 @@
 # This is not optional and has no off switch: an alert you can disable per host
 # is how a repository goes quietly stale.
 #
+# A success leaves a stamp too: stampDir/<unit> holds the time of the last run
+# that really saved a snapshot (or passed the check). The alert stamp cannot
+# say that -- a run that only skips (orch-state with its node off) clears it.
+# agora's health cell reads both folders (its `[health]` tables).
+#
 # ---------------------------------------------------------------------------
 # One-time bootstrap
 # ---------------------------------------------------------------------------
@@ -75,6 +80,10 @@ let
   # every command that opens the repository aborts.
   cacheDir = "/var/cache/restic";
   alertDir = "/var/lib/backup-alerts";
+  stampDir = "/var/lib/backup-stamps";
+
+  # A script line for a backup job, placed right after its real success.
+  stamp = unit: "date -Is > ${stampDir}/${unit}";
 
   retention = [
     "--keep-daily=7"
@@ -190,6 +199,7 @@ let
         fail=1
       fi
       ${freshnessChecks}
+      [ "$fail" -ne 0 ] || ${stamp "restic-check"}
       exit "$fail"
     '';
   };
@@ -205,6 +215,7 @@ in
           sources
           retention
           alertHook
+          stamp
           ;
       };
     }
@@ -220,6 +231,7 @@ in
         "d ${repository} 0700 root root -"
         # unit names and timestamps only — readable without root
         "d ${alertDir} 0755 root root -"
+        "d ${stampDir} 0755 root root -"
       ];
 
       systemd.services."backup-alert@" = {

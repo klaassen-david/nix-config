@@ -45,7 +45,12 @@
 let
   # the repository, its snapshot flags and the failure alert all come from
   # ../backup; this module only moves the bytes
-  inherit (backupRepo) env alertHook retention;
+  inherit (backupRepo)
+    env
+    alertHook
+    retention
+    stamp
+    ;
   mail = backupRepo.sources.mail;
 
   # olympus's public ssh endpoint and host key. Both are public data and live
@@ -167,6 +172,7 @@ let
       # is correct, failing the backup over it would be a false alarm.
       restic backup --retry-lock=30m --stdin --stdin-filename mail-export.tar \
         ${mail.flags} < "$work/mail-export.tar"
+      ${stamp "mail-backup"}
 
       restic forget --retry-lock=30m ${mail.flags} --group-by host,tags \
         ${lib.concatStringsSep " " retention} --prune
