@@ -190,4 +190,6 @@ changes (old ruling stays in the file as history).
   left click resets both and the backlight.
   Each backup job writes the time of its last real success to
   `/var/lib/backup-stamps/<unit>`, for agora's health cell [USER 2026-12-06].
+  soteria is the sway session's polkit agent, so a prompt can reach agora
+  [USER 2026-12-21].
   [USER 2026-12-05; amends 2026-12-04]

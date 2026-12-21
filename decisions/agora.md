@@ -162,3 +162,14 @@ of a check that passed, to `/var/lib/backup-stamps/<unit>`
 (`backupRepo.stamp`). agora's `[health.backup.<unit>]` names the file and the
 largest age. Rejected: reading the system journal for restic's "snapshot
 saved" lines, and the alert stamps alone.
+
+**Polkit agent** [USER 2026-12-21, agora Q453 and Q470]: agora's restart
+button for a failed unit asks through polkit, and the user wants hermes's
+fingerprint reader to answer ("make sure the auth process here is can use
+hermes's fingerprint sensor"). `/etc/pam.d/polkit-1` had `pam_fprintd`
+already, but no agent ran in the sway session, so no prompt could appear for
+a program without a terminal. `security.soteria.enable` in `common/desktop.nix`
+adds one. Not checked yet: that soteria's prompt takes a finger. The user
+tries `pkexec true` on hermes after the switch. Revisit if it does not:
+another agent, or agora opens a terminal with `systemctl restart`.
+

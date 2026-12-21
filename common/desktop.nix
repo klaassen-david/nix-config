@@ -120,6 +120,10 @@ in
   # an explicit `text` would override that stack wholesale.
   security.pam.services.swaylock = { };
 
+  # A polkit agent for the sway session: without one no prompt can appear for
+  # a program without a terminal (agora's restart button, its Q453, Q470).
+  security.soteria.enable = true;
+
   services.greetd = {
     enable = true;
     settings = rec {
