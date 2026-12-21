@@ -76,7 +76,7 @@ in
         body = ''
           echo "Setrapla supervisor on vulcanus. Detach with Ctrl-b, then d (it keeps running)."
           echo "Scroll back: Ctrl-b, then [ (leave with q)."
-          ssh -t -i ~/.ssh/id_priv -o IdentitiesOnly=yes dk@10.100.1.5 \
+          ssh -t vulcanus \
             'tmux attach -t sup \; display-message -d 8000 "Detach: Ctrl-b, then d. Scroll: Ctrl-b, then [ (q leaves)."'
         '';
       };

@@ -38,6 +38,14 @@ in
         IdentityFile = "~/.ssh/tukl";
         IdentitiesOnly = true;
       };
+
+      # a wg-easy client that is no host of this flake
+      "vulcanus" = {
+        HostName = "10.100.1.5";
+        PreferredAuthentications = "publickey";
+        IdentityFile = host.sshIdentity;
+        IdentitiesOnly = true;
+      };
     }
     // lib.mapAttrs (_: addr: {
       HostName = addr;
