@@ -173,12 +173,11 @@ Ranked by value-to-effort. Each expands in its own section below.
   down). Verified: `nix build .#checks.x86_64-linux.hermes`.
 
 - [ ] **agora: take over notifications from swaync** `[manual]`
-  Branch `agora-changeover` (one commit on `agora`): agora's unit gets
-  `--notifications` and the D-Bus activation file, `Mod1+n` opens agora in
-  place of `Mod1+m`, swaync and its key stay only where agora is off, and
-  `backup-alert@` sends no `notify-send` where agora runs
-  (`decisions/agora.md`). hermes first, then hestia:
-  `git merge --ff-only agora-changeover`, `nix flake check`,
+  On branch `agora` since `4b91c35` (merged on the user's word, 2026-12-21):
+  agora's unit gets `--notifications` and the D-Bus activation file,
+  `Mod1+n` opens agora in place of `Mod1+m`, swaync and its key stay only
+  where agora is off, and `backup-alert@` sends no `notify-send` where agora
+  runs (`decisions/agora.md`). hermes first, then hestia: `nix flake check`,
   `sudo nixos-rebuild switch --flake .#<host>`, then set
   `toggle_sway_key = "Mod1+n"` in `~/.config/agora/agora.toml`.
   Verify:
