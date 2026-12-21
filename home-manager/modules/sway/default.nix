@@ -141,7 +141,6 @@ in
               display "dimmer" "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateBrightness d -0.1";
             "Shift+XF86MonBrightnessUp" =
               display "brighter" "exec busctl --user -- call rs.wl-gammarelay / rs.wl.gammarelay UpdateBrightness d +0.1";
-            "${modifier}+n" = "exec swaync-client -t -sw";
             "${modifier}+p" = "exec grimshot copy area";
             "${modifier}+shift+p" = "exec grimshot copy screen";
             "${modifier}+ctrl+p" = "exec grimshot copy window";
@@ -155,10 +154,16 @@ in
           }
           # `[quick] toggle_sway_key` and `sway_key` in ~/.config/agora/agora.toml must name these keys.
           # --no-repeat: sway 1.12 runs freed bindings when one is unbound during its key repeat.
-          // lib.optionalAttrs host.capabilities.agora {
-            "--no-repeat Mod1+m" = "exec agora toggle";
-            "--no-repeat Mod1+Shift+n" = "exec agora quick";
-          }
+          # Mod1+n is the notification key: agora where it runs (`n` then opens its center), else swaync.
+          // (
+            if host.capabilities.agora then
+              {
+                "--no-repeat Mod1+n" = "exec agora toggle";
+                "--no-repeat Mod1+Shift+n" = "exec agora quick";
+              }
+            else
+              { "${modifier}+n" = "exec swaync-client -t -sw"; }
+          )
         );
       };
 
@@ -242,10 +247,8 @@ in
       brightnessctl
     ]
     ++ lib.optional (!host.capabilities.agora) wl-gammarelay-rs
-    ++ [
-      nwg-displays
-      swaynotificationcenter
-    ];
+    ++ [ nwg-displays ]
+    ++ lib.optional (!host.capabilities.agora) swaynotificationcenter;
 
   programs.tofi = {
     enable = true;
@@ -311,9 +314,8 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
-  services.swaync = {
-    enable = true;
-  };
+  # agora is the notification server where it runs (../agora)
+  services.swaync.enable = !host.capabilities.agora;
 
   services.swayosd = {
     enable = true;

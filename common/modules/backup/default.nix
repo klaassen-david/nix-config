@@ -45,7 +45,8 @@
 #      fails once the newest snapshot carrying its tags is older than that.
 #
 # Failures are never left to the journal alone. Every backup unit carries
-# `alertHook`, so a failure runs backup-alert@ — desktop notification plus a
+# `alertHook`, so a failure runs backup-alert@ — desktop notification (agora's
+# own from the stamp where agora runs, `notify-send` elsewhere) plus a
 # stamp file under alertDir, which the next successful run of that unit
 # removes. The stamp is what survives a failure nobody was logged in for --
 # nothing polls it, so `ls /var/lib/backup-alerts` is the standing record.
@@ -146,6 +147,10 @@ let
       echo "$unit failed; last lines:" >&2
       journalctl -u "$unit" -n 20 --no-pager >&2 || true
 
+    ''
+    # Where agora runs, its health cell reads the stamp and sends the note
+    # itself (with a restart button): a second one from here would double it.
+    + lib.optionalString (!config.host.capabilities.agora) ''
       # Best effort — this only lands while dk has a session running a
       # notification daemon. The stamp above is the part that keeps working
       # when the machine backed up unattended.

@@ -51,8 +51,22 @@ the backlight to `[display] reset_backlight`, 0 % (agora Q334 [USER
 agora's display panel, as the VPN block's does. The backlight is not shown:
 the brightness keys step it, and swayosd showed nothing for it before either.
 
-**Chords**: `Mod1+m` opens agora (`agora toggle`), `Mod1+Shift+n` starts
-quick mode. `Mod1+n` stays with swaync until agora takes over notifications.
+**Chords**: `Mod1+n` opens agora (`agora toggle`), `Mod1+Shift+n` starts
+quick mode. In agora, `n` opens the notification center (agora Q478 [USER
+2026-12-21]). Until 2026-12-21: `Mod1+m` opened agora and `Mod1+n` stayed
+with swaync.
+
+**Notifications**: where agora runs it is the notification server
+(`programs.agora.notifications.enable`, agora's arc 6, Q450 to Q491): popups,
+the center, mutes by urgency and by remembered window, and a restart button
+on a failed unit's note that asks through polkit (soteria). swaync, its key
+and its package are only on a desktop without agora. `backup-alert@` sends no
+`notify-send` of its own where agora runs: agora's health cell reads the
+stamp and sends the note (agora Q483). At the switch that brings this:
+`busctl --user status org.freedesktop.Notifications` must name agora's PID,
+`systemctl --user restart kdeconnect` or a new
+login (KDE Connect keeps the old server's capabilities for its process's
+life), and `toggle_sway_key = "Mod1+n"` in `~/.config/agora/agora.toml`.
 
 **sway** binds both chords as two literals in `home-manager/modules/sway`.
 `[quick] toggle_sway_key` and `sway_key` in `~/.config/agora/agora.toml` must
@@ -109,8 +123,7 @@ changes (agora Q228).
 
 *Revisit if*: agora's arrange panel is approved (then nwg-displays goes where
 agora runs), agora's behaviour has settled (then the module's config from the
-host struct, below, comes back), agora takes over notifications (then `Mod1+n`
-moves to it and swaync goes), or the agora repo gets a public remote (a
+host struct, below, comes back), or the agora repo gets a public remote (a
 `github:` input).
 
 ## History

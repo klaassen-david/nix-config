@@ -20,4 +20,8 @@
   imports = [ inputs.agora.homeManagerModules.default ];
 
   programs.agora.enable = host.capabilities.agora;
+  # agora owns org.freedesktop.Notifications: popups, the center, mutes and
+  # the restart button on a failed unit's note (decisions/agora.md).
+  # ../sway turns swaync off on the same condition.
+  programs.agora.notifications.enable = host.capabilities.agora;
 }
