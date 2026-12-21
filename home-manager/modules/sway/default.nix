@@ -213,6 +213,23 @@ in
     };
   '';
 
+  # home-manager's hook builds the socket path from `pgrep -x sway`, which is
+  # no path while a second sway runs (a headless one, waterfox/preview.sh), and
+  # then skips the reload without a word. Reload every sway that reads this
+  # config: one started without -c.
+  xdg.configFile."sway/config".onChange = lib.mkForce ''
+    for pid in $(${pkgs.procps}/bin/pgrep --uid "$UID" -x sway || true); do
+      if ${pkgs.coreutils}/bin/tr '\0' '\n' < "/proc/$pid/cmdline" \
+        | ${pkgs.gnugrep}/bin/grep -qE -e '^(-c|--config)'; then
+        continue
+      fi
+      sock="''${XDG_RUNTIME_DIR:-/run/user/$UID}/sway-ipc.$UID.$pid.sock"
+      if [ -S "$sock" ]; then
+        ${config.wayland.windowManager.sway.package}/bin/swaymsg -s "$sock" reload || true
+      fi
+    done
+  '';
+
   # with agora, agora picks the player for the media keys
   services.playerctld.enable = !host.capabilities.agora;
 
