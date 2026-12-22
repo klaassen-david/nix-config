@@ -4,6 +4,7 @@
   pkgs,
   lib,
   defaultBrowser,
+  options,
   ...
 }:
 
@@ -44,8 +45,12 @@ in
     extraSessionCommands = lib.concatStrings (
       lib.mapAttrsToList (n: v: "export ${n}=${v}\n") sessionVariables
     );
-    # also into the user manager, for apps it starts (the ghostty service)
-    systemd.variables = lib.mkOptionDefault (lib.attrNames sessionVariables);
+    # also into the user manager, for apps it starts (the ghostty service).
+    # Each name once: systemd refuses a list that names one twice, and then
+    # none arrives (soteria needs XDG_SESSION_ID).
+    systemd.variables = lib.unique (
+      options.wayland.windowManager.sway.systemd.variables.default ++ lib.attrNames sessionVariables
+    );
 
     config =
       let
