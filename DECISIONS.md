@@ -173,7 +173,8 @@ changes (old ruling stays in the file as history).
   `host.capabilities.agora` is on (by default on the desktops, never
   headless); its input
   comes from olympus, spelled like trainer's.
-  `Mod1+n` opens agora, `Mod1+Shift+n` starts quick mode.
+  `Mod1+m` opens agora, `Mod1+n` its notification center, `Mod1+Shift+n`
+  starts quick mode [USER 2026-12-22].
   agora is the notification server where it runs: no swaync there, and
   `backup-alert@` sends no `notify-send` there [USER 2026-12-21].
   sway binds both, and the media keys to `agora run`.

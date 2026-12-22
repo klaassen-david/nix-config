@@ -51,10 +51,12 @@ the backlight to `[display] reset_backlight`, 0 % (agora Q334 [USER
 agora's display panel, as the VPN block's does. The backlight is not shown:
 the brightness keys step it, and swayosd showed nothing for it before either.
 
-**Chords**: `Mod1+n` opens agora (`agora toggle`), `Mod1+Shift+n` starts
-quick mode. In agora, `n` opens the notification center (agora Q478 [USER
-2026-12-21]). Until 2026-12-21: `Mod1+m` opened agora and `Mod1+n` stayed
-with swaync.
+**Chords**: `Mod1+m` opens agora (`agora toggle`), `Mod1+n` opens it at its
+notification center (`agora show --panel notifications`), `Mod1+Shift+n`
+starts quick mode (agora Q496 [USER 2026-12-22]). In agora, `n` opens the
+center too (agora Q478 [USER 2026-12-21]). Until 2026-12-21: `Mod1+m` opened
+agora and `Mod1+n` stayed with swaync. On 2026-12-21 and 22 (`4b91c35`):
+`Mod1+n` opened agora and `Mod1+m` was free.
 
 **Notifications**: where agora runs it is the notification server
 (`programs.agora.notifications.enable`, agora's arc 6, Q450 to Q491): popups,
@@ -66,7 +68,7 @@ stamp and sends the note (agora Q483). At the switch that brings this:
 `busctl --user status org.freedesktop.Notifications` must name agora's PID,
 `systemctl --user restart kdeconnect` or a new
 login (KDE Connect keeps the old server's capabilities for its process's
-life), and `toggle_sway_key = "Mod1+n"` in `~/.config/agora/agora.toml`.
+life), and `toggle_sway_key = "Mod1+m"` in `~/.config/agora/agora.toml`.
 
 **sway** binds both chords as two literals in `home-manager/modules/sway`.
 `[quick] toggle_sway_key` and `sway_key` in `~/.config/agora/agora.toml` must

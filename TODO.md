@@ -175,18 +175,18 @@ Ranked by value-to-effort. Each expands in its own section below.
 - [ ] **agora: take over notifications from swaync** `[manual]`
   On branch `agora` since `4b91c35` (merged on the user's word, 2026-12-21):
   agora's unit gets `--notifications` and the D-Bus activation file,
-  `Mod1+n` opens agora in place of `Mod1+m`, swaync and its key stay only
-  where agora is off, and `backup-alert@` sends no `notify-send` where agora
+  `Mod1+m` opens agora and `Mod1+n` its notification center (since
+  2026-12-22), swaync and its key stay only where agora is off, and `backup-alert@` sends no `notify-send` where agora
   runs (`decisions/agora.md`). hermes first, then hestia: `nix flake check`,
   `sudo nixos-rebuild switch --flake .#<host>`, then set
-  `toggle_sway_key = "Mod1+n"` in `~/.config/agora/agora.toml`.
+  `toggle_sway_key = "Mod1+m"` in `~/.config/agora/agora.toml`.
   Verify:
   - `busctl --user status org.freedesktop.Notifications`: agora's PID
     (`systemctl --user show -p MainPID agora`). If it names another, roll
     back.
   - `systemctl --user restart kdeconnect` (or log out and in).
-  - `notify-send test`: a popup at the top right. `Mod1+n` opens agora, `n`
-    its center.
+  - `notify-send test`: a popup at the top right. `Mod1+n` opens agora's
+    center, `Mod1+m` agora.
   - On a failed unit's note, "restart" asks through soteria (hermes: an
     empty Confirm, then the finger).
 

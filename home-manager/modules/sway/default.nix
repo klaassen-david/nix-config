@@ -154,11 +154,12 @@ in
           }
           # `[quick] toggle_sway_key` and `sway_key` in ~/.config/agora/agora.toml must name these keys.
           # --no-repeat: sway 1.12 runs freed bindings when one is unbound during its key repeat.
-          # Mod1+n is the notification key: agora where it runs (`n` then opens its center), else swaync.
+          # Mod1+n is the notification key: agora's center where it runs, else swaync.
           // (
             if host.capabilities.agora then
               {
-                "--no-repeat Mod1+n" = "exec agora toggle";
+                "--no-repeat Mod1+m" = "exec agora toggle";
+                "--no-repeat Mod1+n" = "exec agora show --panel notifications";
                 "--no-repeat Mod1+Shift+n" = "exec agora quick";
               }
             else
