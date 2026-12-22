@@ -52,7 +52,7 @@ agora's display panel, as the VPN block's does. The backlight is not shown:
 the brightness keys step it, and swayosd showed nothing for it before either.
 
 **Chords**: `Mod1+m` opens agora (`agora toggle`), `Mod1+n` opens it at its
-notification center (`agora show --panel notifications`), `Mod1+Shift+n`
+notification center (`agora toggle --panel notifications`, a second press hides it), `Mod1+Shift+n`
 starts quick mode (agora Q496 [USER 2026-12-22]). In agora, `n` opens the
 center too (agora Q478 [USER 2026-12-21]). Until 2026-12-21: `Mod1+m` opened
 agora and `Mod1+n` stayed with swaync. On 2026-12-21 and 22 (`4b91c35`):

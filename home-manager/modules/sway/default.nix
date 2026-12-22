@@ -159,7 +159,7 @@ in
             if host.capabilities.agora then
               {
                 "--no-repeat Mod1+m" = "exec agora toggle";
-                "--no-repeat Mod1+n" = "exec agora show --panel notifications";
+                "--no-repeat Mod1+n" = "exec agora toggle --panel notifications";
                 "--no-repeat Mod1+Shift+n" = "exec agora quick";
               }
             else
