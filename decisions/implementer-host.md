@@ -62,7 +62,7 @@ restarts orchestrator and coordinator on hestia and the key unit on olympus.
 **Revisit if**: the host needs a shell on hestia (a separate non-wheel user, not
 dk), or becomes a coordinator executor.
 
-Applied (user, same day): `/mnt/dev` on the M.2's remaining space and `/mnt/scratch` on the whole second SSD, weekly GC with min-free 20 GiB and max-free 40 GiB, Cargo `build-dir` on scratch with a daily cleanup, and `user-1000.slice` capped at MemoryHigh 26G, MemoryMax 28G.
+Applied (user, same day): `/mnt/dev` on the M.2's remaining space and `/mnt/scratch` on the whole second SSD, weekly GC with min-free 20 GiB and max-free 40 GiB, Cargo `build-dir` on scratch with an hourly cleanup (idle 3 days, then oldest first above 75 % full), and `user-1000.slice` capped at MemoryHigh 26G, MemoryMax 28G.
 
 **Second host** [USER 2026-11-18]: `vulcanus` (i7-10700, 64 GB) is set up the same
 way, from the same installer stick (it holds only `id_priv.pub`, nothing of a

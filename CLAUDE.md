@@ -10,7 +10,7 @@ Multi-host NixOS flake (x86_64-linux only). Five hosts, one shared base:
 | `hephaestus` | `implementer` | Fujitsu Esprimo P957 (i7-7700, 32 GB) | headless agents and cargo builds; wg-easy client, not a mesh node, no `id_priv` (`decisions/implementer-host.md`) |
 | `vulcanus` | `implementer` | i7-10700, 64 GB | as `hephaestus`; both import `common/implementer.nix` |
 
-Inputs track `nixpkgs-unstable` + `home-manager/master`. Unfree allowed.
+Inputs track `nixpkgs-unstable` + `home-manager/master`. Unfree is opt-in per package (`allowUnfreePredicate` in `common/base.nix`).
 
 ## Layout
 
@@ -63,7 +63,7 @@ One oauth2-proxy + one Nextcloud OAuth2 client gates all `*.dklaassen.de` vhosts
 Rulings and rejected alternatives: `decisions/vpn.md`; mechanics (addressing, tables, rule prefs, nft): the `modules/wireguard` header.
 
 - **Mesh.** `olympus` is the hub; every host keeps an always-on *split* tunnel to it on the `olympus` interface (`vpn mesh on|off`; unit `wireguard-olympus`; `vpn mesh off` also drops any egress to direct). The node registry (`vpn.nodes`: octet, pubkey, `hub`/`exit`/`lan`/`tukl`) is the single source for addressing; peer public keys live there, private keys are `wg-<host>.age`.
-- **Egress** is chosen per host at runtime, never in nix: `vpn egress direct|olympus|<host>|tukl`, backed by mutually exclusive `vpn-egress-*` units (+ `wg-quick-tukl`). `vpn status` and the i3status block show the exit and flag `inconsistent`. Fail closed throughout: a dead exit, a mesh restart, a failed switch or a plain `systemctl stop|restart` of an exit unit drops traffic (never direct; `vpn status` says `blocked`) until it recovers or `vpn egress direct`; dead exits also notify. Switches are gapless, and routes a local network pushes (DHCP option 121) cannot steer traffic around the tunnel. olympus itself has no exit. Every boot starts direct; DNS in a full tunnel still goes to the resolver the local network handed out.
+- **Egress** is chosen per host at runtime, never in nix: `vpn egress direct|olympus|<host>|tukl`, backed by mutually exclusive `vpn-egress-*` units (+ `wg-quick-tukl`). `vpn status` and the i3status block show the exit and flag `inconsistent`. Fail closed throughout: a dead exit, a mesh restart, a failed switch or a plain `systemctl stop|restart` of an exit unit drops traffic (never direct; `vpn status` says `blocked`) until it recovers or `vpn egress direct`; dead exits also notify. Switches are gapless, and routes a local network pushes (DHCP option 121) cannot steer traffic around the tunnel. olympus itself has no exit. Every boot starts direct. With a mesh egress DNS goes through the tunnel to public resolvers (`egressResolvers`), and tukl brings its own.
 - **Host exits** relay through olympus over GRE (the hub cannot hold more than one `0.0.0.0/0` peer per WireGuard interface, so each exit gets its own encapsulated link). Exit hosts forward and NAT, and refuse to let relayed traffic reach their own services or LAN.
 - **tukl** is dialled directly by each host with its own RPTU config (`tukl` field in the registry, key `wg-tukl-<host>.age`). Never relayed, never offered to phones.
 - **Home network** (hestia's LAN, real addresses) is a separate switch — `vpn home on|off` on hermes, `sudo systemctl start|stop vpn-home` on olympus — never implied by choosing hestia as exit. While on, it wins over a local LAN using the same prefix.
@@ -110,7 +110,7 @@ nixos-rebuild switch --flake .#<host>  # explicit per-host
 lints this repo declines: `repeated_keys` (its rewrite buries the option path the NixOS docs name)
 and `empty_pattern` (`{ ... }:` is the module header idiom).
 
-- No automatic GC is configured (`nix.gc.automatic` is off fleet-wide); `host.keepGenerations` only caps bootloader entries. Collect by hand: `sudo nix-collect-garbage --delete-older-than 30d`.
+- olympus, hermes and hestia have no automatic GC; `host.keepGenerations` only caps bootloader entries. Collect by hand: `sudo nix-collect-garbage --delete-older-than 30d`. The implementer hosts collect weekly (`common/implementer.nix`).
 
 ## Verifying changes
 

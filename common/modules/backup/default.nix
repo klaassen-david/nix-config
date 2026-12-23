@@ -37,7 +37,7 @@
 #
 #   1. the repository rots — `restic check` walks the structure, and
 #      --read-data-subset re-hashes a random tenth of the pack files each run,
-#      so everything is re-read over ~10 weekly runs. Deliberately *without*
+#      so about two thirds are re-read over 10 weekly runs. Deliberately *without*
 #      --with-cache: trusting the local metadata cache is exactly what would
 #      hide a damaged index.
 #   2. a job stops running — an abandoned repository passes `check` forever.

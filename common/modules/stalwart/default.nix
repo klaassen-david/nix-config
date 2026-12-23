@@ -158,9 +158,22 @@ in
         inherit domain;
       };
 
+      # No AUTH on port 25: it is for other mail servers and starts in clear text.
       session.auth = {
-        mechanisms = "[plain, login]"; # Stalwart has no SCRAM
-        directory = "'db'";
+        mechanisms = [
+          {
+            "if" = "local_port != 25 && is_tls";
+            "then" = "[plain, login]"; # Stalwart has no SCRAM
+          }
+          { "else" = false; }
+        ];
+        directory = [
+          {
+            "if" = "local_port != 25";
+            "then" = "'db'";
+          }
+          { "else" = false; }
+        ];
       };
 
       store.db = {

@@ -44,9 +44,9 @@
 # writes a self-signed placeholder into /var/lib/acme/${domain} and nginx and
 # stalwart serve it until issuance succeeds. Only set host.tls.acme = true once
 # the secret is in place, and read acme-order-renew-${domain}.service right
-# after (acme-${domain}.service only prepares the placeholder). That unit is
-# oneshot with no Restart=, so a failure waits for the daily timer — start it by
-# hand rather than leaving the placeholder facing the internet. Setting
+# after (acme-${domain}.service only prepares the placeholder). That unit
+# retries every 15 min on failure, so fix the cause rather than leaving the
+# placeholder facing the internet. Setting
 # host.tls.acme back to false restores the agenix pair.
 
 let

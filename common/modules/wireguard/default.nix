@@ -120,6 +120,9 @@
 #     direct, as it must for the network to be reachable at all. The watchdog
 #     checks the probe's path, not every destination.
 #   - The selection does not survive a reboot; hosts boot direct.
+#   - A mesh restart under a mesh egress dials the hub's last working endpoint
+#     (/var/lib/vpn-endpoint), as DNS needs the tunnel. If olympus moved since,
+#     traffic stays dropped until `vpn egress direct`.
 #   - After the hub's mesh restarts, it re-handshakes with each spoke at its last
 #     known endpoint (vpn-hub-endpoints). A spoke whose endpoint changed since
 #     the hub last stopped cleanly waits for its own rekey: up to 2 minutes of
@@ -680,7 +683,7 @@ let
         local json pk a4 a6 name enabled rows why
         [ -e "$db" ] || return 0
         json=$(sqlite3 -readonly -json -cmd '.timeout 5000' "$db" \
-          "SELECT public_key, ipv4_address, ipv6_address, name, enabled FROM clients_table WHERE interface_id = '${cfg.phones.interface}';")
+          "SELECT public_key, ipv4_address, ipv6_address, name, enabled FROM clients_table WHERE interface_id = '${cfg.phones.interface}';") || return 1
         [ -n "$json" ] || return 0
         rows=$(jq -r '.[] | (map_values(if . == null then "" else tostring | gsub("[[:cntrl:]]"; "?") end)
             | [.public_key, .ipv4_address, .ipv6_address, .name]) + [if .enabled == 1 then "1" else "0" end]
@@ -697,7 +700,7 @@ let
               else
                 echo "vpn-phone: skipping malformed client row '$name': $why" >&2
               fi
-            done)
+            done) || return 1
         [ -n "$rows" ] || return 0
         awk -F "$us" '
           NR == FNR { if ($2 != "") n[$2]++; if ($3 != "") n[$3]++; next }
@@ -744,7 +747,8 @@ let
       # re-created on the old path.
       apply() {
         local rows sets="" want have spec newel changed revoked rc=0
-        rows=$(clients)
+        # an unreadable db is not "no phones": that would drop every egress rule
+        rows=$(clients) || { echo "vpn-phone: cannot read $db, nothing changed" >&2; return 1; }
         want=$(mktemp)
         have=$(mktemp)
         newel=$(mktemp)
@@ -905,21 +909,32 @@ let
       done
       [ "$line" = "Watches established." ] || { echo "<3>inotifywait failed to start" >&2; exit 1; }
 
+      # a failed apply ends the unit; its restart (5 s) is the retry
       check_hooks
-      vpn-phone apply || echo "<3>vpn-phone apply failed"
+      vpn-phone apply || { echo "<3>vpn-phone apply failed"; exit 1; }
       while read -r -u 3 line; do
         [ "$line" = x ] || continue
         # let a burst of writes settle
         while read -r -t 1 -u 3 _; do :; done
         echo "wg-easy db changed, applying"
         check_hooks
-        vpn-phone apply || echo "<3>vpn-phone apply failed"
+        vpn-phone apply || { echo "<3>vpn-phone apply failed"; exit 1; }
       done
       exit 1
     '';
   };
 
+  # On the gate's start and reload. Never fails it: the mesh requires the gate.
+  phonesApply = pkgs.writeShellScript "vpn-phones-apply" ''
+    ${phoneCli}/bin/vpn-phone apply && exit 0
+    echo "<3>vpn-phone apply failed, vpn-phones.service retries"
+    ${systemctl} --no-block try-restart vpn-phones.service || true
+  '';
+
   owner = "/run/vpn-egress";
+  # the hub's last working endpoint (hosts), see wireguard-olympus-peer-olympus-refresh
+  endpointFile = "/var/lib/vpn-endpoint/olympus";
+  wg = "${pkgs.wireguard-tools}/bin/wg";
   systemctl = "${config.systemd.package}/bin/systemctl";
 
   # Table 2150 (rule 5200): what stays direct in a full tunnel — the prefixes
@@ -1621,13 +1636,28 @@ in
           # Hold the peer unit until the endpoint resolves, so neither an offline
           # boot nor the moment a switch replaces the network setup leaves the
           # mesh without its peer (and `switch-to-configuration` without a failure).
+          # With a mesh egress selected that lookup itself needs the peer, so the
+          # hub's last working endpoint goes in first.
           wireguard-olympus-peer-olympus-refresh.serviceConfig = {
+            StateDirectory = "vpn-endpoint";
             ExecStartPre = pkgs.writeShellScript "vpn-wait-endpoint" ''
+              if [ -s ${endpointFile} ]; then
+                ${wg} set olympus peer ${nodes.olympus.publicKey} endpoint "$(cat ${endpointFile})" \
+                  persistent-keepalive 25 allowed-ips 0.0.0.0/0,::/0 || true
+              fi
               until ${pkgs.glibc.getent}/bin/getent ahosts ${lib.head (lib.splitString ":" cfg.endpoint)} >/dev/null; do
                 sleep 2
               done
             '';
             TimeoutStartSec = "infinity";
+            # before postStop removes the peer; only an endpoint that has answered
+            ExecStop = pkgs.writeShellScript "vpn-save-endpoint" ''
+              seen=$(${wg} show olympus latest-handshakes | ${pkgs.gawk}/bin/awk -v k=${nodes.olympus.publicKey} '$1 == k { print $2 }')
+              [ "''${seen:-0}" != 0 ] || exit 0
+              ${wg} show olympus endpoints \
+                | ${pkgs.gawk}/bin/awk -v k=${nodes.olympus.publicKey} '$1 == k && $2 != "(none)" { print $2 }' > ${endpointFile}.new
+              [ ! -s ${endpointFile}.new ] || mv ${endpointFile}.new ${endpointFile}
+            '';
           };
           # follows the local links while the slot is taken (started by its scripts, stopped by reset)
           vpn-onlink.serviceConfig = {
@@ -1680,7 +1710,7 @@ in
       (lib.mkIf isServer {
         # a reload empties local_home: restart vpn-home (partOf) to refill it
         vpn-hub-nft = lib.recursiveUpdate (nftUnit "${nft} -f ${hubRuleset}" [
-          "${phoneCli}/bin/vpn-phone apply"
+          phonesApply
           "-${config.systemd.package}/bin/systemctl --no-block try-restart vpn-home.service"
         ]) { serviceConfig.ExecStartPre = hubBlackholes; };
         wireguard-olympus = {
