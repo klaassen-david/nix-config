@@ -914,7 +914,8 @@ pkgs.testers.runNixOSTest {
 
       with subtest("A3: a failed switch stays dropped and reports inconsistent, direct recovers"):
           hermes.succeed("ip link add tukl type dummy")
-          hermes.fail("vpn egress olympus")
+          err = hermes.fail("vpn egress olympus 2>&1")
+          assert "stays dropped" in err, err
           out = hermes.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           rc, out = hermes.execute("vpn status --short")
@@ -927,6 +928,15 @@ pkgs.testers.runNixOSTest {
           assert out == "203.0.113.30", f"expected direct egress, got {out!r}"
           assert short(hermes) == "direct", short(hermes)
           check_exclusive(hermes, [])
+          hermes.succeed("systemctl reset-failed vpn-egress-olympus.service")
+
+      with subtest("A3: a failed switch from direct says that traffic is still direct"):
+          hermes.succeed("ip link add tukl type dummy")
+          err = hermes.fail("vpn egress olympus 2>&1")
+          assert "still goes out directly" in err, err
+          out = hermes.succeed(curl).strip()
+          assert out == "203.0.113.30", f"expected direct egress, got {out!r}"
+          hermes.succeed("ip link del tukl")
           hermes.succeed("systemctl reset-failed vpn-egress-olympus.service")
 
       with subtest("A4: a mesh restart drops, never leaks, and the egress comes back by itself"):

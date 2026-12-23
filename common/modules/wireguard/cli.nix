@@ -10,7 +10,7 @@
 # Conflicts= does the exclusivity), and status is read from unit state *and* kernel
 # state, so a tunnel brought up behind systemd's back shows as `inconsistent`.
 #
-#   vpn status [--short|--json]     --short feeds the bar (exit 1 only on `inconsistent`)
+#   vpn status [--short|--json]     --short feeds the bar (exit 1 on `inconsistent` or `blocked`)
 #   vpn egress <direct|olympus|<exit>|tukl>
 #   vpn home on|off                 needs vpn-home.service
 #   vpn mesh on|off
@@ -218,7 +218,12 @@ let
             rc=0
             systemctl start "$(unit_of "$1").service" || rc=$?
             if [ "$rc" != 0 ]; then
-              echo "vpn: switching failed, traffic stays dropped; 'vpn egress direct' goes direct" >&2
+              # a unit that fails before it takes the slot leaves a direct host direct
+              if [ "$(rules -4)" = 0 ] || [ "$(rules -6)" = 0 ]; then
+                echo "vpn: switching failed, traffic still goes out directly" >&2
+              else
+                echo "vpn: switching failed, traffic stays dropped; 'vpn egress direct' goes direct" >&2
+              fi
               exit "$rc"
             fi
           fi
