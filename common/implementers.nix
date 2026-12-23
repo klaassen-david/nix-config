@@ -4,4 +4,5 @@
 # null emits nothing.
 {
   hephaestus = "10.100.1.4";
+  vulcanus = "10.100.1.5";
 }

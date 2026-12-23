@@ -63,3 +63,11 @@ restarts orchestrator and coordinator on hestia and the key unit on olympus.
 dk), or becomes a coordinator executor.
 
 Applied (user, same day): `/mnt/dev` on the M.2's remaining space and `/mnt/scratch` on the whole second SSD, weekly GC with min-free 20 GiB and max-free 40 GiB, Cargo `build-dir` on scratch with a daily cleanup, and `user-1000.slice` capped at MemoryHigh 26G, MemoryMax 28G.
+
+**Second host** [USER 2026-11-18]: `vulcanus` (i7-10700, 64 GB) is set up the same
+way, from the same installer stick (it holds only `id_priv.pub`, nothing of a
+host). The settings both share moved to `common/implementer.nix`; a host file
+keeps hardware, disks, name and the memory cap of dk's slice (56G / 60G here).
+Its host key was generated before the install; its wg-easy address and
+`secrets/wg-fleet-vulcanus.age` are filled in at install, and until then it
+evaluates without the tunnel and no hub rule is emitted for it.

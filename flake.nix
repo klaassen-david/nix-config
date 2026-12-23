@@ -138,12 +138,21 @@
           hmModules = [ ./home-manager/modules/desktop ];
         };
 
-        # implementer: headless agents and builds, outside the mesh
+        # implementers: headless agents and builds, outside the mesh
         hephaestus = mkHost {
           host = "hephaestus";
           hostModules = [ disko.nixosModules.disko ];
           # agents outlive an ssh drop
           hmModules = [ ./home-manager/modules/tmux ];
+        };
+        vulcanus = mkHost {
+          host = "vulcanus";
+          hostModules = [ disko.nixosModules.disko ];
+          hmModules = [
+            ./home-manager/modules/tmux
+            # kit and supervisor of the Setrapla run come back after a reboot
+            ./home-manager/modules/setrapla-kit
+          ];
         };
       };
       devShells.x86_64-linux.default = nixpkgs-unstable.legacyPackages.x86_64-linux.mkShell {
