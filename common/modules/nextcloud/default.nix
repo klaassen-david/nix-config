@@ -114,11 +114,11 @@
     };
   };
 
-  # Fail2ban needs a filter definition for Nextcloud log format.
-  # This teaches fail2ban what a failed Nextcloud login looks like in the log.
+  # Nextcloud logs one JSON object per line, after the journal's "host Nextcloud[pid]: ".
+  # Quotes inside a value arrive escaped, so a client cannot forge a key.
   environment.etc."fail2ban/filter.d/nextcloud.conf".text = ''
     [Definition]
-    failregex = ^Login failed: '.*' \(Remote IP: '<HOST>'\).*$
+    failregex = ^[^{]*\{"reqId":"(?:[^"\\]|\\.)*","level":\d+,"time":"[^"]*","remoteAddr":"<HOST>",.*"message":"Login failed:
     ignoreregex =
   '';
 }
