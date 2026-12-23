@@ -190,8 +190,9 @@ let
     text = ''
       ${env}
 
-      # first run of any job on this host creates its repository
-      restic cat config >/dev/null 2>&1 || restic init
+      # first run of any job on this host creates its repository (a file test:
+      # `restic cat config` fails while restic-check holds the lock)
+      [ -e "$RESTIC_REPOSITORY/config" ] || restic init
 
       ${gather}
       for p in "$@"; do

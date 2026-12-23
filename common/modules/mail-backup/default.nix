@@ -146,8 +146,9 @@ let
     text = ''
       ${env}
 
-      # first run of any job in the fleet creates the repository
-      restic cat config >/dev/null 2>&1 || restic init
+      # first run of any job in the fleet creates the repository (a file test:
+      # `restic cat config` fails while restic-check holds the lock)
+      [ -e "$RESTIC_REPOSITORY/config" ] || restic init
 
       work="$(mktemp -d -p /var/tmp mail-backup.XXXXXXXX)"
       trap 'rm -rf "$work"' EXIT
