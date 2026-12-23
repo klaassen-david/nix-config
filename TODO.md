@@ -30,17 +30,17 @@ Ranked by value-to-effort. Each expands in its own section below.
 
 1. **Vaultwarden** — olympus already has the nginx/SSO/agenix plumbing; real
    sync semantics beat `.kdbx` conflict copies.
-2. **stylix** — `host.theme` is already scaffolded for it and currently dead.
-3. **offsite copy of the restic repo** — the repository is now verified and
-   alerts on failure, but it is still a single copy on one desktop.
+2. **offsite copy of the restic repo** — hestia and hermes each hold a verified
+   repository, but no copy is offsite or unplugged.
 
 ---
 
 ## Reliability & alerting
 
-- [ ] **the backup is a single copy on one desktop** `[manual]`
-  `/var/backup/restic` lives only on hestia. A house fire, a disk failure, or
-  a mistaken `rm` takes olympus's mail *and* its only backup. The repo
+- [ ] **the backup has no offsite copy** `[manual]`
+  Since 2026-10-12 hestia and hermes each pull olympus's mail into their own
+  `/var/backup/restic`. Both are online desktops, often in one place, so a
+  house fire can take both. The repo
   password is already documented as needing to survive losing hestia
   (`backup/default.nix:54-59`) — the repo itself deserves the same. Options: a
   second `restic copy` target (external disk, or a rented S3/B2 bucket), or a

@@ -308,7 +308,7 @@ in
     tls.acme = mkOption {
       type = types.bool;
       default = false;
-      description = "renew the shared cert with ACME/HTTP-01 instead of reading the static ssl-fullchain/ssl-key secrets";
+      description = "renew the shared cert with ACME/dns-01 instead of reading the static ssl-fullchain/ssl-key secrets";
     };
 
     # Backup fleet: the host listing sources here owns the restic repository and

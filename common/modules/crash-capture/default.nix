@@ -29,7 +29,7 @@
 #    to (2): soft enough → panic + dump; hard enough → watchdog reset with no dump
 #    but at least no manual hard reset.
 #
-# Journal — sync every 30s, not journald's 5m default: a panic or reset loses
+# Journal — sync every 5s, not journald's 5m default: a panic or reset loses
 #    whatever is unsynced, which is exactly the run-up to the crash.
 #
 # Inspect a captured crash after it reboots:  ls /var/lib/systemd/pstore/
