@@ -688,6 +688,22 @@ pkgs.testers.runNixOSTest {
           assert n == m, f"vpn-phones keeps re-running: {n} -> {m}"
           olympus.succeed("systemctl is-active vpn-phones.service")
 
+      with subtest("phone: an unreadable db keeps the rules, and apply is retried"):
+          db = "/var/lib/wg-easy/wg-easy.db"
+          olympus.succeed("vpn-phone phone1 egress hestia")
+          olympus.succeed(f"sqlite3 {db} 'ALTER TABLE clients_table RENAME TO clients_gone'")
+          olympus.wait_until_succeeds("journalctl -u vpn-phones.service -o cat | grep -q 'nothing changed'", timeout=60)
+          olympus.fail("vpn-phone apply")
+          olympus.succeed("ip rule show | grep 3500")
+          # the gate and the mesh do not fall with it
+          olympus.succeed("systemctl reload vpn-hub-nft.service")
+          olympus.succeed("systemctl is-active vpn-hub-nft.service wireguard-olympus.service")
+          out = phone.succeed(curl).strip()
+          assert out == "203.0.113.20", f"expected phone egress via hestia, got {out!r}"
+          olympus.succeed(f"sqlite3 {db} 'ALTER TABLE clients_gone RENAME TO clients_table'")
+          olympus.wait_until_succeeds("systemctl is-active vpn-phones.service", timeout=60)
+          olympus.succeed("vpn-phone phone1 egress olympus")
+
       # What hestia sends out of eth1 (-Q out) while homerouter probes it, with
       # the arrival at hestia (-Q in) as the control that the probe got there.
       def probe_router(src_ip):

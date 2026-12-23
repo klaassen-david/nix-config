@@ -683,7 +683,7 @@ let
         local json pk a4 a6 name enabled rows why
         [ -e "$db" ] || return 0
         json=$(sqlite3 -readonly -json -cmd '.timeout 5000' "$db" \
-          "SELECT public_key, ipv4_address, ipv6_address, name, enabled FROM clients_table WHERE interface_id = '${cfg.phones.interface}';")
+          "SELECT public_key, ipv4_address, ipv6_address, name, enabled FROM clients_table WHERE interface_id = '${cfg.phones.interface}';") || return 1
         [ -n "$json" ] || return 0
         rows=$(jq -r '.[] | (map_values(if . == null then "" else tostring | gsub("[[:cntrl:]]"; "?") end)
             | [.public_key, .ipv4_address, .ipv6_address, .name]) + [if .enabled == 1 then "1" else "0" end]
@@ -700,7 +700,7 @@ let
               else
                 echo "vpn-phone: skipping malformed client row '$name': $why" >&2
               fi
-            done)
+            done) || return 1
         [ -n "$rows" ] || return 0
         awk -F "$us" '
           NR == FNR { if ($2 != "") n[$2]++; if ($3 != "") n[$3]++; next }
@@ -747,7 +747,8 @@ let
       # re-created on the old path.
       apply() {
         local rows sets="" want have spec newel changed revoked rc=0
-        rows=$(clients)
+        # an unreadable db is not "no phones": that would drop every egress rule
+        rows=$(clients) || { echo "vpn-phone: cannot read $db, nothing changed" >&2; return 1; }
         want=$(mktemp)
         have=$(mktemp)
         newel=$(mktemp)
@@ -908,19 +909,27 @@ let
       done
       [ "$line" = "Watches established." ] || { echo "<3>inotifywait failed to start" >&2; exit 1; }
 
+      # a failed apply ends the unit; its restart (5 s) is the retry
       check_hooks
-      vpn-phone apply || echo "<3>vpn-phone apply failed"
+      vpn-phone apply || { echo "<3>vpn-phone apply failed"; exit 1; }
       while read -r -u 3 line; do
         [ "$line" = x ] || continue
         # let a burst of writes settle
         while read -r -t 1 -u 3 _; do :; done
         echo "wg-easy db changed, applying"
         check_hooks
-        vpn-phone apply || echo "<3>vpn-phone apply failed"
+        vpn-phone apply || { echo "<3>vpn-phone apply failed"; exit 1; }
       done
       exit 1
     '';
   };
+
+  # On the gate's start and reload. Never fails it: the mesh requires the gate.
+  phonesApply = pkgs.writeShellScript "vpn-phones-apply" ''
+    ${phoneCli}/bin/vpn-phone apply && exit 0
+    echo "<3>vpn-phone apply failed, vpn-phones.service retries"
+    ${systemctl} --no-block try-restart vpn-phones.service || true
+  '';
 
   owner = "/run/vpn-egress";
   # the hub's last working endpoint (hosts), see wireguard-olympus-peer-olympus-refresh
@@ -1701,7 +1710,7 @@ in
       (lib.mkIf isServer {
         # a reload empties local_home: restart vpn-home (partOf) to refill it
         vpn-hub-nft = lib.recursiveUpdate (nftUnit "${nft} -f ${hubRuleset}" [
-          "${phoneCli}/bin/vpn-phone apply"
+          phonesApply
           "-${config.systemd.package}/bin/systemctl --no-block try-restart vpn-home.service"
         ]) { serviceConfig.ExecStartPre = hubBlackholes; };
         wireguard-olympus = {
