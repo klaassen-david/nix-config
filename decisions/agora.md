@@ -188,3 +188,8 @@ adds one. Not checked yet: that soteria's prompt takes a finger. The user
 tries `pkexec true` on hermes after the switch. Revisit if it does not:
 another agent, or agora opens a terminal with `systemctl restart`.
 
+
+**Branch** [USER 2026-12-23]: the patch branch `agora` is merged into `main`
+(fast-forward to `b849ccb`). "no more work on agora, that goes onto main
+now": the lock of the agora input and every agora change in this repo are
+committed on `main` from here on.

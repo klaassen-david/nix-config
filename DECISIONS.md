@@ -195,4 +195,6 @@ changes (old ruling stays in the file as history).
   `/var/lib/backup-stamps/<unit>`, for agora's health cell [USER 2026-12-06].
   soteria is the sway session's polkit agent, so a prompt can reach agora
   [USER 2026-12-21].
+  The patch branch `agora` is merged; agora changes go onto `main`
+  [USER 2026-12-23].
   [USER 2026-12-05; amends 2026-12-04]
