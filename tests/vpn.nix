@@ -96,7 +96,9 @@ let
       age.secrets = lib.mkForce { };
       vpn = {
         nodes = lib.mkForce registry;
-        endpoint = "203.0.113.10:51820";
+        # a name, as in production: the peer needs DNS, a mesh egress sends DNS
+        # through the peer
+        endpoint = "hub.test:51820";
         uplink = "eth1";
         probe = "198.51.100.1";
         privateKeyFile = "/etc/vpn-test.key";
@@ -117,6 +119,9 @@ let
 
       virtualisation.vlans = vlans;
       networking.useDHCP = lib.mkForce false;
+      # off-link, like a campus resolver: unreachable while the egress slot is closed
+      networking.nameservers = [ "1.1.1.1" ];
+      services.resolved.enable = true;
       networking.firewall.checkReversePath = role == "vps";
       networking.interfaces = lib.mapAttrs (_: addrs: {
         ipv4.addresses = lib.mkForce addrs;
@@ -240,6 +245,9 @@ pkgs.testers.runNixOSTest {
           ipv4.addresses = lib.mkForce [
             (addr "203.0.113.1" 24)
             (addr "198.51.100.1" 32)
+            # the public resolvers (egressResolvers)
+            (addr "1.1.1.1" 32)
+            (addr "8.8.8.8" 32)
           ];
           ipv6.addresses = lib.mkForce [ ];
         };
@@ -251,7 +259,20 @@ pkgs.testers.runNixOSTest {
             locations."/".return = ''200 "$remote_addr\n"'';
           };
         };
-        networking.firewall.allowedTCPPorts = [ 80 ];
+        services.dnsmasq = {
+          enable = true;
+          resolveLocalQueries = false;
+          settings = {
+            no-resolv = true;
+            no-hosts = true;
+            address = "/hub.test/203.0.113.10";
+          };
+        };
+        networking.firewall.allowedTCPPorts = [
+          53
+          80
+        ];
+        networking.firewall.allowedUDPPorts = [ 53 ];
       };
 
     homerouter =
@@ -364,6 +385,7 @@ pkgs.testers.runNixOSTest {
       for m in [internet, homerouter, olympus, phone] + hosts:
           m.wait_for_unit("multi-user.target")
       internet.wait_for_unit("nginx.service")
+      internet.wait_for_unit("dnsmasq.service")
 
       ips4 = {"olympus": "10.100.0.1", "hestia": "10.100.0.2", "hermes": "10.100.0.3"}
       ips6 = {"olympus": "fdaa:e184:83f::1", "hestia": "fdaa:e184:83f::2", "hermes": "fdaa:e184:83f::3"}
@@ -426,7 +448,7 @@ pkgs.testers.runNixOSTest {
           out = hermes.execute(curl_dead)[1].strip()
           assert out == "", f"expected a dropped connection, got {out!r}"
           hermes.succeed("systemctl start wireguard-olympus.service")
-          hermes.wait_until_succeeds("ping -c1 -W2 10.100.0.1")
+          hermes.wait_until_succeeds("ping -c1 -W2 10.100.0.1", timeout=60)
           out = hermes.succeed(curl).strip()
           assert out == "203.0.113.10", f"expected egress via olympus, got {out!r}"
 
@@ -918,6 +940,11 @@ pkgs.testers.runNixOSTest {
               assert "203.0.113.30" not in seen, f"direct address leaked during a mesh restart: {seen}"
               assert address in seen, seen
               hermes.succeed(f"systemctl is-active vpn-egress-{target}.service")
+          # the peer unit alone, as its Restart= does after a hard DNS error
+          hermes.succeed("systemctl restart --no-block wireguard-olympus-peer-olympus-refresh.service")
+          hermes.wait_until_succeeds("systemctl is-active wireguard-olympus-peer-olympus-refresh.service", timeout=60)
+          hermes.wait_until_succeeds(f"{curl} | grep -x 203.0.113.20", timeout=60)
+          assert hermes.succeed("cat /var/lib/vpn-endpoint/olympus").strip() == "203.0.113.10:51820"
           hermes.succeed("vpn egress direct")
 
       with subtest("A4: mesh off means direct"):

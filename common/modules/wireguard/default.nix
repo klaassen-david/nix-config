@@ -120,6 +120,9 @@
 #     direct, as it must for the network to be reachable at all. The watchdog
 #     checks the probe's path, not every destination.
 #   - The selection does not survive a reboot; hosts boot direct.
+#   - A mesh restart under a mesh egress dials the hub's last working endpoint
+#     (/var/lib/vpn-endpoint), as DNS needs the tunnel. If olympus moved since,
+#     traffic stays dropped until `vpn egress direct`.
 #   - After the hub's mesh restarts, it re-handshakes with each spoke at its last
 #     known endpoint (vpn-hub-endpoints). A spoke whose endpoint changed since
 #     the hub last stopped cleanly waits for its own rekey: up to 2 minutes of
@@ -920,6 +923,9 @@ let
   };
 
   owner = "/run/vpn-egress";
+  # the hub's last working endpoint (hosts), see wireguard-olympus-peer-olympus-refresh
+  endpointFile = "/var/lib/vpn-endpoint/olympus";
+  wg = "${pkgs.wireguard-tools}/bin/wg";
   systemctl = "${config.systemd.package}/bin/systemctl";
 
   # Table 2150 (rule 5200): what stays direct in a full tunnel — the prefixes
@@ -1621,13 +1627,28 @@ in
           # Hold the peer unit until the endpoint resolves, so neither an offline
           # boot nor the moment a switch replaces the network setup leaves the
           # mesh without its peer (and `switch-to-configuration` without a failure).
+          # With a mesh egress selected that lookup itself needs the peer, so the
+          # hub's last working endpoint goes in first.
           wireguard-olympus-peer-olympus-refresh.serviceConfig = {
+            StateDirectory = "vpn-endpoint";
             ExecStartPre = pkgs.writeShellScript "vpn-wait-endpoint" ''
+              if [ -s ${endpointFile} ]; then
+                ${wg} set olympus peer ${nodes.olympus.publicKey} endpoint "$(cat ${endpointFile})" \
+                  persistent-keepalive 25 allowed-ips 0.0.0.0/0,::/0 || true
+              fi
               until ${pkgs.glibc.getent}/bin/getent ahosts ${lib.head (lib.splitString ":" cfg.endpoint)} >/dev/null; do
                 sleep 2
               done
             '';
             TimeoutStartSec = "infinity";
+            # before postStop removes the peer; only an endpoint that has answered
+            ExecStop = pkgs.writeShellScript "vpn-save-endpoint" ''
+              seen=$(${wg} show olympus latest-handshakes | ${pkgs.gawk}/bin/awk -v k=${nodes.olympus.publicKey} '$1 == k { print $2 }')
+              [ "''${seen:-0}" != 0 ] || exit 0
+              ${wg} show olympus endpoints \
+                | ${pkgs.gawk}/bin/awk -v k=${nodes.olympus.publicKey} '$1 == k && $2 != "(none)" { print $2 }' > ${endpointFile}.new
+              [ ! -s ${endpointFile}.new ] || mv ${endpointFile}.new ${endpointFile}
+            '';
           };
           # follows the local links while the slot is taken (started by its scripts, stopped by reset)
           vpn-onlink.serviceConfig = {
