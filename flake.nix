@@ -147,6 +147,8 @@
           hostModules = [ disko.nixosModules.disko ];
           hmModules = [
             ./home-manager/modules/tmux
+            # kit and supervisor of the Setrapla run come back after a reboot
+            ./home-manager/modules/setrapla-kit
           ];
         };
       };
